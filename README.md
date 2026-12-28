@@ -53,4 +53,4 @@ Run `node tests/dashboard.cjs` for the simulated dashboard checks. Print / Save 
 
 ## License
 
-Copyright (c) 2026 Maylene. Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
