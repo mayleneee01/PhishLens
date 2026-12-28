@@ -42,3 +42,11 @@ Five recent results stay in page memory. Clear session or reload to discard them
 Run `docker compose up --build` on a machine with Docker Compose. Open http://127.0.0.1:8765 and stop with `docker compose down`. Stop an existing Python server first. The container binds internally to all interfaces and Compose publishes on loopback only.
 
 Use only the static docs directory for public hosting. For GitHub Pages select the main branch and /docs. Open [the portfolio page](docs/index.html), [the video](docs/phishlens.mp4) or [the post draft](docs/linkedin.md). Run `python3 -m backend.demo` to reproduce the video findings. Regenerate both HTML samples after UI changes with `python3 -m backend.report samples/demo.eml > demo.html && cp demo.html docs/report.html`.
+
+## Investigation workspace · v1.2
+
+Choose a graph branch to inspect sender addresses, reply addresses, destinations or attachment hashes. The preview extracts text without rendering email HTML. Alternative MIME bodies may both appear. Header search preserves repeated fields and folded lines. The full header list is included when printing to PDF. Reports now include message text and headers, so treat exports as sensitive.
+
+The score adds 25 points once for differing HTTP(S) link and visible domain names, and 20 once for selected Cyrillic or Greek lookalikes mixed with Latin letters. This heuristic has limited script coverage. Redirects and multilingual domains can be legitimate. Confidence describes the observation. Authentication values marked Reported are unverified. Digests cover decoded leaf attachment bytes. Nested message containers may have no digest.
+
+Run `node tests/dashboard.cjs` for the simulated dashboard checks. Print / Save PDF uses the browser print dialog. Choose Save as PDF there.

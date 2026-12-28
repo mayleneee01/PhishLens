@@ -40,18 +40,72 @@ footer{justify-content:flex-end}
 #recent{max-width:100%;padding:11px;border:1px solid #34464d;border-radius:8px;color:#edf6f6;background:#101b21;font:14px system-ui}
 #status{overflow-wrap:anywhere}
 @media print{#history{display:none}}
+.paper{display:none}
+aside{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:210px;padding:26px 16px;background:#0e191e;border-right:1px solid #26373f;gap:6px}
+aside b{padding:0 12px 30px;color:#60e7b9}
+aside a{color:#adbdc5;text-decoration:none;font-size:14px;padding:12px;border-radius:7px;white-space:nowrap}
+aside a:hover,aside a:focus,.selected{background:#153c34;color:#75f4ca}
+aside button{margin-top:auto}
+body{padding-left:210px}
+article{scroll-margin-top:18px}
+article+article:not(.grid article){margin-top:16px}
+pre,code{font:13px/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere;display:block;unicode-bidi:plaintext}
+code,pre,#filter{background:#091317;padding:12px;border-radius:6px;color:#bfdbdf;margin:10px 0}
+#filter{border:1px solid #35525c;width:100%}
+article section{border-top:1px solid #30434b;margin-top:15px;padding-top:15px}
+article section small{display:block;margin-top:6px}
+#findings section b{color:#ffbd90}
+.tree{display:grid;align-items:center;grid-template-columns:100px 160px minmax(0,1fr);gap:30px}
+#branches{display:grid;gap:8px;border-left:1px solid #40997e;padding-left:16px}
+#branches button,#edges{position:relative}
+#branches button:before,#edges:before{content:'';position:absolute;top:50%;right:100%;width:17px;border-top:1px solid #40997e}
+#edges:before{width:30px}
+body.light{background:#edf3f5;color:#12282e}
+.light :is(header,aside,article,.summary,#dial:before,button,#recent){background:white;color:#112d34;border-color:#cedade}
+.light :is(pre,code,#filter){background:#edf3f5;color:#183541}
+.light :is(small,p,aside a,.message div,.row,label,aside b,svg){color:#34535d}
+.light :is(.selected,.primary,aside a:hover){background:#136853;color:white}
+.light #findings section b,.light .row span,.light #level{color:#943713}
+.light #checks .pass{color:#087350}
+@media(max-width:1050px){body{padding:0}aside{position:static;flex-direction:row;overflow-x:auto;width:100%;padding:8px}aside b{display:none}aside button{white-space:nowrap}}
+@media(max-width:740px){.tree{display:block}#branches{grid-template-columns:1fr 1fr;padding:0;border:0;margin:12px 0}#branches button:before,#edges:before{display:none}.primary{margin:5px 0}}
+@page{margin:16mm}
+@media print{
+aside,header,.bar,#filter,#network{display:none}
+body{padding:0;font:10pt/1.45 sans-serif}
+main{width:100%;padding:0}
+.paper{display:block;font:bold 13pt monospace;border-bottom:2px solid;padding-bottom:8pt}
+.grid{display:block}
+article,.summary{break-inside:auto;padding:10pt;margin:8pt 0}
+article section,.row,.summary{break-inside:avoid}
+h3{break-after:avoid}
+body *,body.light *{color:#132e32!important;background:white!important;border-color:#afc1c5!important}
+pre,code{font-size:9pt}
+#dial{border:2px solid;width:90px;height:90px}
+}
 </style>
-<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><small>● &nbsp; Local analysis</small></nav></header>
+<aside><b>Maylene / SOC</b>
+<a href="#overview">01　Overview</a><a href="#risk">02　Findings</a>
+<a href="#body">03　Message</a><a href="#network">04　IOC graph</a>
+<a href="#artifacts">05　Artifacts</a><a href="#inspector">06　Headers</a>
+<button id="theme">Light mode</button></aside><header id="overview"><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><small>● &nbsp; Local analysis</small></nav></header>
 <main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open .eml (5 MiB)</button><input type="file" accept=".eml" hidden id="file"></div></div>
 <p id="status" role="status"></p>
 <div id="history" hidden><select id="recent" aria-label="Recent reports"></select> <button id="clear">Clear session</button></div>
-<section id="report" hidden>
+<section id="report" hidden><div class="paper">PHISHLENS / EMAIL INVESTIGATION REPORT</div>
 <div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div class="message"><label id="level"></label><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div></div><div id="checks"></div></div>
-<div class="grid"><article><h3>Risk factors</h3><div id="findings"></div></article><article><h3>Message route</h3><div id="route"></div></article></div>
-<article><h3>Links &amp; attachments</h3><div id="items"></div></article>
+<div class="grid"><article id="risk"><h3>Risk factors</h3><div id="findings"></div></article><article><h3>Message route</h3><div id="route"></div></article></div>
+<article id="body"><h3>Message preview</h3><p>Text only · No remote content loaded</p><pre id="preview"></pre></article>
+<article id="network"><h3>IOC relationship graph</h3>
+<p>Select a branch to inspect its connections.</p>
+<div class="tree"><b>Message</b><div id="branches"></div><div id="edges"></div></div></article>
+<article id="artifacts"><h3>Links &amp; attachments</h3><div id="items"></div></article>
+<article id="inspector"><h3>Header inspector</h3>
+<input id="filter" type="search" placeholder="Search names or values" aria-label="Search headers">
+<pre id="headers"></pre></article>
 <p>Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
-<footer><button id="save">Export JSON</button> <button id="print">Print / PDF</button></footer></section>
-</main><script>window.snapshot={"name": "demo.eml", "data": {"subject": "Ticket update", "from": ["Support \u003csupport@example.org>"], "reply_to": ["help@example.net"], "attachments": ["ticket.txt"], "checks": {"spf": "fail", "dkim": "pass", "dmarc": "fail"}, "findings": [{"points": 20, "reason": "Replies go to a different domain"}, {"points": 15, "reason": "SPF reported fail"}, {"points": 25, "reason": "DMARC reported fail"}, {"points": 10, "reason": "Unencrypted HTTP link"}], "score": 70, "urls": ["http://help.example.net/ticket/42"], "hops": ["from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"]}};
+<footer><button id="save">Export JSON</button> <button id="print">Print / Save PDF</button></footer></section>
+</main><script>window.snapshot={"name": "demo.eml", "data": {"subject": "Ticket update", "from": ["Support \u003csupport@example.org>"], "reply_to": ["help@example.net"], "attachments": ["ticket.txt"], "files": [{"name": "ticket.txt", "mime": "text/plain", "size": 13, "sha256": "5e8c673d9ba4a71d024ff4adfcc24c425c0190b747d394a5537cdba555a8c9e4"}], "links": {"http://help.example.net/ticket/42": "help.example.net"}, "mismatches": [], "preview": "Training example. http://help.example.net/ticket/42", "headers": [["Received", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"], ["Received", "from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700"], ["Authentication-Results", "inbox.example.com; spf=fail; dkim=pass; dmarc=fail"], ["From", "Support \u003csupport@example.org>"], ["Reply-To", "help@example.net"], ["To", "student@example.com"], ["Subject", "Ticket update"], ["MIME-Version", "1.0"], ["Content-Type", "multipart/mixed; boundary=\"demo\""]], "checks": {"spf": "fail", "dkim": "pass", "dmarc": "fail"}, "findings": [{"points": 20, "reason": "Replies go to a different domain", "evidence": "example.org \u2192 example.net", "recommendation": "Confirm the reply domain with the sender through a known channel.", "confidence": "High", "severity": "High"}, {"points": 15, "reason": "SPF reported fail", "evidence": "inbox.example.com; spf=fail; dkim=pass; dmarc=fail", "recommendation": "Confirm which gateway inserted this authentication result.", "confidence": "Reported", "severity": "Medium"}, {"points": 25, "reason": "DMARC reported fail", "evidence": "inbox.example.com; spf=fail; dkim=pass; dmarc=fail", "recommendation": "Confirm which gateway inserted this authentication result.", "confidence": "Reported", "severity": "High"}, {"points": 10, "reason": "Unencrypted HTTP link", "evidence": "http://help.example.net/ticket/42", "recommendation": "Avoid opening the URL. Use a known bookmark instead.", "confidence": "High", "severity": "Medium"}], "score": 70, "urls": ["http://help.example.net/ticket/42"], "hops": ["from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"]}};
 const el = id => document.getElementById(id)
 const put = (id, value) => el(id).textContent = value
 let report
@@ -68,6 +122,68 @@ function rows(id, entries) {
   }
   if (!entries.length) put(id, 'None found')
 }
+function block(parent, tag, content) {
+  const node = document.createElement(tag)
+  node.textContent = content
+  parent.append(node)
+  return node
+}
+
+function headers(query='') {
+  if(!report) return
+  const raw = report.headers.map(([key,value])=>key+': '+value)
+  put('headers',raw.filter(line=>line.toLowerCase().includes(query.toLowerCase())).join('\n') || 'No matching headers')
+}
+
+function evidence(data) {
+  put('preview',data.preview || 'No readable text body')
+  el('filter').value=''
+  headers()
+  const list=el('findings')
+  list.replaceChildren()
+  for(const f of data.findings) {
+    const entry=block(list,'section','')
+    block(entry,'b','+'+f.points+'  ·  '+f.reason)
+    block(entry,'small',f.severity+' severity  /  Confidence: '+f.confidence)
+    block(entry,'code',f.evidence)
+    block(entry,'p',f.recommendation)
+  }
+  if(!data.findings.length) put('findings','No rules matched. Review manually.')
+  const items=el('items')
+  items.replaceChildren()
+  for(const url of data.urls) block(items,'code',url)
+  for(const file of data.files) {
+    const entry=block(items,'section','')
+    block(entry,'b',file.name)
+    block(entry,'small',file.mime+' · '+(file.size===null?'Nested content':file.size+' bytes'))
+    block(entry,'code','SHA-256  '+(file.sha256 || 'Unavailable'))
+  }
+  if(!data.files.length && !data.urls.length) put('items','No links or attachments')
+  const groups=[
+    ['Sender',data.from],['Reply-To',data.reply_to],
+    ['Hosts',Object.entries(data.links).map(([url,host])=>host+' → '+url)],
+    ['Files',data.files.map(f=>f.name+' → '+(f.sha256 || 'No digest'))]
+  ]
+  const branches=el('branches')
+  branches.replaceChildren()
+  for(const [title,values] of groups){
+    const button=block(branches,'button',title+' · '+values.length)
+    button.onclick=()=>{
+      for(const child of branches.children) child.className=''
+      button.className='selected'
+      el('edges').replaceChildren()
+      for(const value of values) block(el('edges'),'code',value)
+      if(!values.length) put('edges','None found')
+    }
+    if(title==='Sender') button.onclick()
+  }
+}
+el('filter').oninput=()=>headers(el('filter').value)
+el('theme').onclick=()=>{
+  const light=document.body.classList.toggle('light')
+  put('theme',light?'Dark mode':'Light mode')
+}
+
 function render(data, name) {
   report = data
   const score = data.score
@@ -81,9 +197,8 @@ function render(data, name) {
   put('sender','From · ' + (data.from.join(', ') || 'Unknown'))
   put('reply','Reply-To · ' + (data.reply_to.join(', ') || 'Not specified'))
   rows('checks', Object.entries(data.checks).map(([k,v])=>[k.toUpperCase(),v.toUpperCase(),v]))
-  rows('findings',data.findings.map(f=>[f.reason,'+'+f.points]))
   rows('route',data.hops.map((h,i)=>[h,'#'+(i+1)]))
-  rows('items',[...data.urls.map(u=>[u,'URL']),...data.attachments.map(a=>[a,'FILE'])])
+  evidence(data)
   el('report').hidden=false
 }
 let request = 0
@@ -97,9 +212,10 @@ el("clear").onclick = () => {
   ++request
   recent.length = 0
   report = null
+  el("filter").value=""
   el("recent").replaceChildren()
   el("history").hidden = el("report").hidden = true
-  for(const id of ["score","level","subject","sender","reply","checks","findings","route","items"]) put(id,"")
+  for(const id of ["score","level","subject","sender","reply","checks","findings","route","items","headers","edges","branches","preview"]) put(id,"")
   put("status","Session cleared. Open an email or load the sample.")
 }
 async function load(file) {
@@ -130,7 +246,12 @@ el('file').onchange=e=>{
   e.target.value=''
 }
 el('demo').onclick=()=>load()
-el('print').onclick=()=>window.print()
+window.onbeforeprint=()=>{if(report) headers()}
+el('print').onclick=()=>{
+  headers()
+  window.print()
+}
+window.onafterprint=()=>{if(report) headers(el('filter').value)}
 el('save').onclick=()=>{
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))

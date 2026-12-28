@@ -3,23 +3,12 @@ import re
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
-from html.parser import HTMLParser
+from .evidence import collect, lookalike
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
 from .parser import LIMIT, inspect_email
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-class Links(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.urls = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == 'a':
-            self.urls.append(dict(attrs).get('href') or '')
 
 
 def analyze(data):
@@ -35,43 +24,41 @@ def analyze(data):
         match = re.search(r'\b' + method + r'\s*=\s*([a-z]+)', auth, re.I)
         checks[method] = match[1].lower() if match else 'unknown'
 
-    urls = {}
-    for part in msg.walk():
-        if part.is_attachment() or part.get_content_type() not in ('text/plain','text/html'):
-            continue
-        body = part.get_content()
-        if part.get_content_type() == 'text/html':
-            reader = Links()
-            reader.feed(body)
-            candidates = reader.urls
-        else:
-            candidates = re.findall(r"""https?://[^\s<>"']+""", body, re.I)
-        for url in candidates:
-            try:
-                parsed = urlsplit(url)
-                if parsed.scheme in ('http','https') and parsed.hostname:
-                    urls[url] = parsed.hostname
-            except ValueError:
-                continue
-
+    evidence = collect(msg)
+    urls = evidence['links']
     findings = []
-    def flag(points, reason):
-        findings.append(dict(points=points, reason=reason))
+
+    def flag(points, reason, proof, advice, confidence='High'):
+        if proof:
+            findings.append(dict(points=points, reason=reason, evidence=proof,
+                                 recommendation=advice, confidence=confidence,
+                                 severity='High' if points >= 20 else 'Medium'))
 
     if sender and reply and sender != reply:
-        flag(20, 'Replies go to a different domain')
+        flag(20, 'Replies go to a different domain', f'{sender} → {reply}',
+             'Confirm the reply domain with the sender through a known channel.')
     if len(report['from']) > 1:
-        flag(20, 'Multiple From headers')
+        flag(20, 'Multiple From headers', ' / '.join(report['from']),
+             'Inspect all sender headers before attributing the message.')
     for method, weight in [('spf',15), ('dkim',15), ('dmarc',25)]:
         if checks[method] in ('fail','softfail'):
-            flag(weight, method.upper() + ' reported ' + checks[method])
-    if any(name.lower().endswith(('.exe','.scr','.js','.vbs','.bat','.cmd','.ps1','.lnk','.iso','.docm','.xlsm')) for name in report['attachments']):
-        flag(30, 'Potentially executable attachment')
-    if any(url.lower().startswith('http:') for url in urls):
-        flag(10, 'Unencrypted HTTP link')
-    if any('xn--' in host or re.fullmatch(r'[\d.]+', host) for host in urls.values()):
-        flag(15, 'Numeric or internationalized link host')
-    return dict(**report, checks=checks, findings=findings,
+            flag(weight, method.upper() + ' reported ' + checks[method], auth,
+                 'Confirm which gateway inserted this authentication result.', 'Reported')
+    risky = [n for n in report['attachments'] if n.lower().endswith(('.exe','.scr','.js','.vbs','.bat','.cmd','.ps1','.lnk','.iso','.docm','.xlsm'))]
+    flag(30, 'Potentially executable attachment', ', '.join(risky),
+         'Keep the file closed and check its hash against approved sources.', 'Medium')
+    flag(10, 'Unencrypted HTTP link', ', '.join(u for u in urls if u.lower().startswith('http:')),
+         'Avoid opening the URL. Use a known bookmark instead.')
+    flag(15, 'Numeric or internationalized link host',
+         ', '.join(h for h in set(urls.values()) if 'xn--' in h or re.fullmatch(r'[\d.]+', h)),
+         'Compare the host with the expected service domain.')
+    flag(25, 'Link text and destination differ', ', '.join(evidence['mismatches']),
+         'Check whether the destination is an approved redirect service.')
+    domains = dict.fromkeys([sender, reply, *urls.values()])
+    flag(20, 'Possible mixed-script lookalike',
+         ', '.join(filter(None, map(lookalike, domains))),
+         'Compare the spelling with an independently verified domain.', 'Medium')
+    return dict(**report, **evidence, checks=checks, findings=findings,
                 score=min(100, sum(f['points'] for f in findings)),
                 urls=list(urls), hops=[str(v) for v in reversed(msg.get_all('Received', []))])
 

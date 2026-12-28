@@ -14,6 +14,68 @@ function rows(id, entries) {
   }
   if (!entries.length) put(id, 'None found')
 }
+function block(parent, tag, content) {
+  const node = document.createElement(tag)
+  node.textContent = content
+  parent.append(node)
+  return node
+}
+
+function headers(query='') {
+  if(!report) return
+  const raw = report.headers.map(([key,value])=>key+': '+value)
+  put('headers',raw.filter(line=>line.toLowerCase().includes(query.toLowerCase())).join('\n') || 'No matching headers')
+}
+
+function evidence(data) {
+  put('preview',data.preview || 'No readable text body')
+  el('filter').value=''
+  headers()
+  const list=el('findings')
+  list.replaceChildren()
+  for(const f of data.findings) {
+    const entry=block(list,'section','')
+    block(entry,'b','+'+f.points+'  ·  '+f.reason)
+    block(entry,'small',f.severity+' severity  /  Confidence: '+f.confidence)
+    block(entry,'code',f.evidence)
+    block(entry,'p',f.recommendation)
+  }
+  if(!data.findings.length) put('findings','No rules matched. Review manually.')
+  const items=el('items')
+  items.replaceChildren()
+  for(const url of data.urls) block(items,'code',url)
+  for(const file of data.files) {
+    const entry=block(items,'section','')
+    block(entry,'b',file.name)
+    block(entry,'small',file.mime+' · '+(file.size===null?'Nested content':file.size+' bytes'))
+    block(entry,'code','SHA-256  '+(file.sha256 || 'Unavailable'))
+  }
+  if(!data.files.length && !data.urls.length) put('items','No links or attachments')
+  const groups=[
+    ['Sender',data.from],['Reply-To',data.reply_to],
+    ['Hosts',Object.entries(data.links).map(([url,host])=>host+' → '+url)],
+    ['Files',data.files.map(f=>f.name+' → '+(f.sha256 || 'No digest'))]
+  ]
+  const branches=el('branches')
+  branches.replaceChildren()
+  for(const [title,values] of groups){
+    const button=block(branches,'button',title+' · '+values.length)
+    button.onclick=()=>{
+      for(const child of branches.children) child.className=''
+      button.className='selected'
+      el('edges').replaceChildren()
+      for(const value of values) block(el('edges'),'code',value)
+      if(!values.length) put('edges','None found')
+    }
+    if(title==='Sender') button.onclick()
+  }
+}
+el('filter').oninput=()=>headers(el('filter').value)
+el('theme').onclick=()=>{
+  const light=document.body.classList.toggle('light')
+  put('theme',light?'Dark mode':'Light mode')
+}
+
 function render(data, name) {
   report = data
   const score = data.score
@@ -27,9 +89,8 @@ function render(data, name) {
   put('sender','From · ' + (data.from.join(', ') || 'Unknown'))
   put('reply','Reply-To · ' + (data.reply_to.join(', ') || 'Not specified'))
   rows('checks', Object.entries(data.checks).map(([k,v])=>[k.toUpperCase(),v.toUpperCase(),v]))
-  rows('findings',data.findings.map(f=>[f.reason,'+'+f.points]))
   rows('route',data.hops.map((h,i)=>[h,'#'+(i+1)]))
-  rows('items',[...data.urls.map(u=>[u,'URL']),...data.attachments.map(a=>[a,'FILE'])])
+  evidence(data)
   el('report').hidden=false
 }
 let request = 0
@@ -43,9 +104,10 @@ el("clear").onclick = () => {
   ++request
   recent.length = 0
   report = null
+  el("filter").value=""
   el("recent").replaceChildren()
   el("history").hidden = el("report").hidden = true
-  for(const id of ["score","level","subject","sender","reply","checks","findings","route","items"]) put(id,"")
+  for(const id of ["score","level","subject","sender","reply","checks","findings","route","items","headers","edges","branches","preview"]) put(id,"")
   put("status","Session cleared. Open an email or load the sample.")
 }
 async function load(file) {
@@ -76,7 +138,12 @@ el('file').onchange=e=>{
   e.target.value=''
 }
 el('demo').onclick=()=>load()
-el('print').onclick=()=>window.print()
+window.onbeforeprint=()=>{if(report) headers()}
+el('print').onclick=()=>{
+  headers()
+  window.print()
+}
+window.onafterprint=()=>{if(report) headers(el('filter').value)}
 el('save').onclick=()=>{
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))

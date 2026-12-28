@@ -4,7 +4,7 @@ const vm = require('node:vm')
 const html = fs.readFileSync('demo.html','utf8')
 const script = html.split('<script>')[1].split('</script>')[0]
 const element = () => ({
-  style:{setProperty(){}}, append(){}, click(){this.clicked=true},
+  children:[],style:{setProperty(){}}, append(...nodes){this.children.push(...nodes)}, click(){this.clicked=true},
   replaceChildren(...items){this.children=items}
 })
 const ids = Object.fromEntries([...html.matchAll(/id="(.*?)"/g)].map(m=>[m[1],element()]))
@@ -19,6 +19,12 @@ const live={...ctx,window:{}}; vm.runInNewContext(fs.readFileSync('frontend/app.
 ;(async()=>{
   for(let i=0;i<6;i++) await live.load({name:i+'.eml',size:100})
   assert.equal(ids.recent.children.length,5)
+  ids.branches.children[2].onclick()
+  assert.ok(ids.edges.children[0].textContent.includes('help.example.net'))
+  ids.filter.value='received:'
+  ids.filter.oninput()
+  assert.ok(!ids.headers.textContent.includes('Subject:'))
+  assert.ok(ids.headers.textContent.includes('Received:'))
   ids.save.onclick()
   assert.ok(anchor.clicked)
   assert.equal(anchor.download,'phishlens-report.json')
