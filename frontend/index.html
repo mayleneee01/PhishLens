@@ -1,25 +1,35 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PhishLens · Email analysis</title><link rel="stylesheet" href="/style.css">
-<aside><b>Maylene / SOC</b>
+<aside><b>PhishLens / 2.0</b>
 <a href="#overview">01　Overview</a><a href="#risk">02　Findings</a>
 <a href="#body">03　Message</a><a href="#network">04　IOC graph</a>
 <a href="#artifacts">05　Artifacts</a><a href="#inspector">06　Headers</a>
-<button id="theme">Light mode</button></aside><header id="overview"><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><small>● &nbsp; Local analysis</small></nav></header>
-<main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open .eml (5 MiB)</button><input type="file" accept=".eml" hidden id="file"></div></div>
-<button id="drop" hidden>Drop an .eml here or choose a file · 5 MiB max<br><small>Analyzed in this browser. Your email stays on this device.</small></button>
-<p id="status" role="status"></p>
+<a href="#compare">07　Compare</a><a href="#learn">08　Learn</a>
+<button id="theme">Light mode</button></aside><header id="overview"><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><div><button id="simple">Simple</button> <button id="advanced">Analyst</button> <button id="language">ID</button></div></nav></header>
+<main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open files</button><input type="file" multiple accept=".eml,.msg" hidden id="file"></div></div>
+<button id="drop" hidden><span id="dropLabel">Drop up to 5 .eml or .msg files · 5 MiB each</span><br><small id="mode">Analyzed in this browser. Your email stays on this device.</small></button>
+<details id="pasteBox"><summary id="pasteLabel">Paste raw email</summary><textarea id="raw" aria-label="Raw email" placeholder="From: …&#10;Subject: …&#10;&#10;…"></textarea><button id="paste">Analyze text</button></details>
+<div id="batch" role="status"></div>
+<p id="status" role="status">Loading PhishLens… If this persists, enable JavaScript and reload.</p>
 <div id="history" hidden><select id="recent" aria-label="Recent reports"></select> <button id="clear">Clear session</button></div>
 <section id="report" hidden><div class="paper">PHISHLENS / EMAIL INVESTIGATION REPORT</div>
 <div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div class="message"><label id="level"></label><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div></div><div id="checks"></div></div>
-<div class="grid"><article id="risk"><h3>Risk factors</h3><div id="findings"></div></article><article><h3>Message route</h3><div id="route"></div></article></div>
+<article id="advice"></article>
+<article id="anatomy"></article>
+<div class="grid"><article id="risk"><h3>Risk factors</h3><div id="findings"></div></article><article id="journey"><h3>Message route</h3><div id="route"></div></article></div>
 <article id="body"><h3>Message preview</h3><p>Text only · No remote content loaded</p><pre id="preview"></pre></article>
+<article id="content"></article>
 <article id="network"><h3>IOC relationship graph</h3>
 <p>Select a branch to inspect its connections.</p>
 <div class="tree"><b>Message</b><div id="branches"></div><div id="edges"></div></div></article>
 <article id="artifacts"><h3>Links &amp; attachments</h3><div id="items"></div></article>
+<article id="urlinfo"></article>
 <article id="inspector"><h3>Header inspector</h3>
 <input id="filter" type="search" placeholder="Search names or values" aria-label="Search headers">
-<pre id="headers"></pre></article>
-<p>Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
-<footer><button id="save">Export JSON</button> <button id="print">Print / Save PDF</button></footer></section>
-</main><script src="/app.js"></script></html>
+<pre id="headers"></pre><h3>MIME / MSG</h3><pre id="structure"></pre>
+<details><summary id="sourceLabel">Raw source</summary><pre id="source"></pre></details></article>
+<article id="compare"><h3>Compare reports</h3><select id="other" aria-label="Compare with"></select><div id="differences"></div></article>
+<article id="case"><h3>Investigation notes</h3><textarea id="notes" aria-label="Notes"></textarea><pre class="paper" id="printedNotes"></pre></article>
+<p id="disclaimer">Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
+<footer><button id="copy">Copy IOCs</button><button id="ioc">IOC.txt</button><button id="save">Export JSON</button> <button id="print">Print / Save PDF</button></footer></section>
+<article id="learn"></article></main><script src="/app.js"></script></html>

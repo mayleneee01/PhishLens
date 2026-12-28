@@ -87,30 +87,67 @@ pre,code{font-size:9pt}
 #drop.over,#drop:hover{border-color:#60e7b9;background:#173c34;color:white}
 #drop.over small,#drop:hover small{color:#cbf8e9}
 @media print{#drop{display:none!important}}
+#pasteBox,#report>article,#learn{margin-top:16px}
+#pasteBox{padding:12px 16px;border:1px solid #39505a;border-radius:8px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+textarea,#other{display:block;width:100%;padding:12px;margin:10px 0;border:1px solid #41606b;border-radius:8px;background:#0b151a;color:#d7ebed}
+textarea{min-height:120px;resize:vertical}
+.light textarea,.light #other{background:#fff;color:#112d34}
+#batch{white-space:pre-wrap;overflow-wrap:anywhere;color:#e9976e}
+#anatomy details,#learn details,#urlinfo details{border-top:1px solid #39505a;padding:8px 0}
+#anatomy summary,#urlinfo summary{font-family:monospace}
+#anatomy summary:hover,#learn summary:hover{color:#39ae90}
+#preview,#source,#headers,#structure{overflow:auto;max-height:420px}
+#content mark,#preview mark{background:#ffcc82;color:#242018}
+#report meter{width:100%;height:18px;accent-color:#48cfab}
+#report .selected,nav button.selected{border-color:#40d5a4}
+#case pre{white-space:pre-wrap}
+aside{overflow:auto}
+footer{flex-wrap:wrap}
+#simple,#advanced,#language{padding:9px}
+@media screen{
+.basic :is(#inspector,#network,#urlinfo,#journey,#route,#case,#checks,aside a[href="#network"],aside a[href="#inspector"]){display:none}
+.basic .grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:12px 0}header strong{font-size:17px}#recent{width:100%}#simple,#advanced,#language{font-size:12px;padding:7px}}
+@media print{#pasteBox,#batch,#learn,#compare,#notes,#drop{display:none!important}#source,#headers,#preview,#structure{max-height:none;overflow:visible}#inspector details{display:none}#case .paper{font:10pt monospace}}
+#advice label{display:block;font:14px/2 system-ui;letter-spacing:0;color:inherit}
+#advice input{accent-color:#46c99b}
+@media screen{.basic #checks{display:none}}
 </style>
-<aside><b>Maylene / SOC</b>
+<aside><b>PhishLens / 2.0</b>
 <a href="#overview">01　Overview</a><a href="#risk">02　Findings</a>
 <a href="#body">03　Message</a><a href="#network">04　IOC graph</a>
 <a href="#artifacts">05　Artifacts</a><a href="#inspector">06　Headers</a>
-<button id="theme">Light mode</button></aside><header id="overview"><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><small>● &nbsp; Local analysis</small></nav></header>
-<main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open .eml (5 MiB)</button><input type="file" accept=".eml" hidden id="file"></div></div>
-<button id="drop" hidden>Drop an .eml here or choose a file · 5 MiB max<br><small>Analyzed in this browser. Your email stays on this device.</small></button>
-<p id="status" role="status"></p>
+<a href="#compare">07　Compare</a><a href="#learn">08　Learn</a>
+<button id="theme">Light mode</button></aside><header id="overview"><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><div><button id="simple">Simple</button> <button id="advanced">Analyst</button> <button id="language">ID</button></div></nav></header>
+<main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open files</button><input type="file" multiple accept=".eml,.msg" hidden id="file"></div></div>
+<button id="drop" hidden><span id="dropLabel">Drop up to 5 .eml or .msg files · 5 MiB each</span><br><small id="mode">Analyzed in this browser. Your email stays on this device.</small></button>
+<details id="pasteBox"><summary id="pasteLabel">Paste raw email</summary><textarea id="raw" aria-label="Raw email" placeholder="From: …&#10;Subject: …&#10;&#10;…"></textarea><button id="paste">Analyze text</button></details>
+<div id="batch" role="status"></div>
+<p id="status" role="status">Loading PhishLens… If this persists, enable JavaScript and reload.</p>
 <div id="history" hidden><select id="recent" aria-label="Recent reports"></select> <button id="clear">Clear session</button></div>
 <section id="report" hidden><div class="paper">PHISHLENS / EMAIL INVESTIGATION REPORT</div>
 <div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div class="message"><label id="level"></label><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div></div><div id="checks"></div></div>
-<div class="grid"><article id="risk"><h3>Risk factors</h3><div id="findings"></div></article><article><h3>Message route</h3><div id="route"></div></article></div>
+<article id="advice"></article>
+<article id="anatomy"></article>
+<div class="grid"><article id="risk"><h3>Risk factors</h3><div id="findings"></div></article><article id="journey"><h3>Message route</h3><div id="route"></div></article></div>
 <article id="body"><h3>Message preview</h3><p>Text only · No remote content loaded</p><pre id="preview"></pre></article>
+<article id="content"></article>
 <article id="network"><h3>IOC relationship graph</h3>
 <p>Select a branch to inspect its connections.</p>
 <div class="tree"><b>Message</b><div id="branches"></div><div id="edges"></div></div></article>
 <article id="artifacts"><h3>Links &amp; attachments</h3><div id="items"></div></article>
+<article id="urlinfo"></article>
 <article id="inspector"><h3>Header inspector</h3>
 <input id="filter" type="search" placeholder="Search names or values" aria-label="Search headers">
-<pre id="headers"></pre></article>
-<p>Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
-<footer><button id="save">Export JSON</button> <button id="print">Print / Save PDF</button></footer></section>
-</main><script>/*! PostalMime 2.7.4
+<pre id="headers"></pre><h3>MIME / MSG</h3><pre id="structure"></pre>
+<details><summary id="sourceLabel">Raw source</summary><pre id="source"></pre></details></article>
+<article id="compare"><h3>Compare reports</h3><select id="other" aria-label="Compare with"></select><div id="differences"></div></article>
+<article id="case"><h3>Investigation notes</h3><textarea id="notes" aria-label="Notes"></textarea><pre class="paper" id="printedNotes"></pre></article>
+<p id="disclaimer">Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
+<footer><button id="copy">Copy IOCs</button><button id="ioc">IOC.txt</button><button id="save">Export JSON</button> <button id="print">Print / Save PDF</button></footer></section>
+<article id="learn"></article></main><script>/*! PostalMime 2.7.4
 Copyright (c) 2021-2025 Andris Reinman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -159,8 +196,143 @@ ${a}
 `);l.content=d.encode(p);break}default:l.content=e.content}this.attachments.push(l)}for(let c of e.childNodes)await o(c,i,n)};await o(this.root,!1,!1),r.forEach(e=>{t.forEach(i=>{if(u[i]||(u[i]=[]),e[i])e[i].forEach(n=>{switch(n.type){case"text":u[i].push(n.value);break;case"subMessage":switch(i){case"html":u[i].push(L(n.value));break;case"plain":u[i].push(T(n.value));break}break}});else{let n;switch(i){case"html":n="plain";break;case"plain":n="html";break}(e[n]||[]).forEach(c=>{switch(c.type){case"text":switch(i){case"html":u[i].push(V(c.value));break;case"plain":u[i].push(z(c.value));break}break;case"subMessage":switch(i){case"html":u[i].push(L(c.value));break;case"plain":u[i].push(T(c.value));break}break}})}})}),Object.keys(u).forEach(e=>{u[e]=u[e].join(`
 `)}),this.textContent=u}isInlineTextNode(u){if(u.contentDisposition?.parsed?.value==="attachment")return!1;switch(u.contentType.parsed?.value){case"text/html":case"text/plain":return!0;default:return!1}}isInlineMessageRfc822(u){return u.contentType.parsed?.value!=="message/rfc822"?!1:(u.contentDisposition?.parsed?.value||(this.options.rfc822Attachments?"attachment":"inline"))==="inline"}forceRfc822Attachments(){if(this.options.forceRfc822Attachments)return!0;let u=!1,t=r=>{r.contentType.multipart||r.contentType.parsed&&["message/delivery-status","message/feedback-report"].includes(r.contentType.parsed.value)&&(u=!0);for(let a of r.childNodes)t(a)};return t(this.root),u}async resolveStream(u){let t=0,r=[],a=u.getReader();for(;;){let{done:i,value:n}=await a.read();if(i)break;r.push(n),t+=n.length}let o=new Uint8Array(t),e=0;for(let i of r)o.set(i,e),e+=i.length;return o}async parse(u){if(this.started)throw new Error("Can not reuse parser, create a new PostalMime object");for(this.started=!0,u&&typeof u.getReader=="function"&&(u=await this.resolveStream(u)),u=u||new ArrayBuffer(0),typeof u=="string"&&(u=d.encode(u)),(u instanceof Blob||Object.prototype.toString.call(u)==="[object Blob]")&&(u=await D(u)),u.buffer instanceof ArrayBuffer&&(u=new Uint8Array(u).buffer),this.buf=u,this.av=new Uint8Array(u),this.readPos=0;this.readPos<this.av.length;){let a=this.readLine();await this.processLine(a.bytes,a.done)}await this.processNodeTree();let t={headers:this.root.headers.map(a=>({key:a.key,originalKey:a.originalKey,value:a.value})).reverse()};for(let a of["from","sender"]){let o=this.root.headers.find(e=>e.key===a);if(o&&o.value){let e=v(o.value);e&&e.length&&(t[a]=e[0])}}for(let a of["delivered-to","return-path"]){let o=this.root.headers.find(e=>e.key===a);if(o&&o.value){let e=v(o.value);if(e&&e.length&&e[0].address){let i=R(a);t[i]=e[0].address}}}for(let a of["to","cc","bcc","reply-to"]){let o=this.root.headers.filter(i=>i.key===a),e=[];if(o.filter(i=>i&&i.value).map(i=>v(i.value)).forEach(i=>e=e.concat(i||[])),e&&e.length){let i=R(a);t[i]=e}}for(let a of["subject","message-id","in-reply-to","references"]){let o=this.root.headers.find(e=>e.key===a);if(o&&o.value){let e=R(a);t[e]=f(o.value)}}let r=this.root.headers.find(a=>a.key==="date");if(r){let a=new Date(r.value);a.toString()==="Invalid Date"?a=r.value:a=a.toISOString(),t.date=a}switch(this.textContent?.html&&(t.html=this.textContent.html),this.textContent?.plain&&(t.text=this.textContent.plain),t.attachments=this.attachments,t.headerLines=(this.root.rawHeaderLines||[]).slice().reverse(),this.attachmentEncoding){case"arraybuffer":break;case"base64":for(let o of t.attachments||[])o?.content&&(o.content=G(o.content),o.encoding="base64");break;case"utf8":let a=new TextDecoder("utf8");for(let o of t.attachments||[])o?.content&&(o.content=a.decode(o.content),o.encoding="utf8");break;default:throw new Error("Unknown attachment encoding")}return t}};return J(cu);})();
 
+// Bounded reader for ordinary Outlook MSG compound files (MS-CFB / MS-OXMSG).
+function readMsg(buffer) {
+  const data=new Uint8Array(buffer), view=new DataView(buffer)
+  const invalid=()=>{throw Error('Unsupported or damaged Outlook MSG. Export as .eml instead.')}
+  const u32=i=>view.getUint32(i,true)
+  if(data.length<512 || u32(0)!==0xe011cfd0 || u32(4)!==0xe11ab1a1) invalid()
+  const size=2**view.getUint16(30,true)
+  if(![512,4096].includes(size)||u32(44)>109||u32(56)!==4096||view.getUint16(32,true)!==6) invalid()
+  const sector=id=>{
+    const start=(id+1)*size
+    if(start+size>data.length) invalid()
+    return data.subarray(start,start+size)
+  }
+  const words=bytes=>new Uint32Array(bytes.buffer,bytes.byteOffset,bytes.length/4)
+  const fat=[]
+  for(let i=0;i<u32(44);i++) fat.push(...words(sector(u32(76+4*i))))
+  let budget=buffer.byteLength*4
+  function chain(id,table,chunk,length) {
+    if(length===0) return new Uint8Array()
+    const parts=[],seen=new Set()
+    let total=0
+    while(id!==0xfffffffe) {
+      if(seen.has(id)||id>=table.length) invalid()
+      seen.add(id)
+      const part=chunk(id)
+      if(!part.length || (budget-=part.length)<0) invalid()
+      total+=part.length
+      parts.push(part)
+      id=table[id]
+    }
+    if(length>total) invalid()
+    const result=new Uint8Array(total)
+    let offset=0
+    for(const part of parts){result.set(part,offset);offset+=part.length}
+    return result.subarray(0,length)
+  }
+  const dir=chain(u32(48),fat,sector)
+  const utf=new TextDecoder('utf-16le')
+  const nodes=[]
+  for(let i=0;i<dir.length;i+=128){
+    const meta=words(dir.subarray(i,i+128))
+    nodes.push({name:utf.decode(dir.subarray(i,i+64)).split('\0')[0].toLowerCase(),
+      type:dir[i+66],left:meta[17],right:meta[18],child:meta[19],start:meta[29],len:meta[30]})
+  }
+  const root=nodes[0]
+  if(root?.type!==5) invalid()
+  const mini=chain(root.start,fat,sector,root.len)
+  const miniFat=words(chain(u32(60),fat,sector,u32(64)*size))
+  const seen=new Set()
+  function properties(parent) {
+    const props=new Map(), stack=[parent.child]
+    while(stack.length){
+      const id=stack.pop()
+      if(id===0xffffffff) continue
+      if(seen.has(id)||!nodes[id]) invalid()
+      seen.add(id)
+      const n=nodes[id]
+      stack.push(n.left,n.right)
+      props.set(n.name,n)
+    }
+    return props
+  }
+  function value(props,tag){
+    const n=props.get('__substg1.0_'+tag)
+    if(!n||n.type!==2) return null
+    return n.len<4096 ? chain(n.start,miniFat,id=>mini.subarray(id*64,id*64+64),n.len)
+      : chain(n.start,fat,sector,n.len)
+  }
+  function text(props,tag){
+    const wide=value(props,tag+'001f')
+    return (wide?utf.decode(wide):new TextDecoder('windows-1252').decode(value(props,tag+'001e')||new Uint8Array())).replace(/\0+$/,'')
+  }
+  const props=properties(root), attachments=[]
+  for(const [key,node] of props){
+    if(!key.startsWith('__attach_version1.0_')) continue
+    const fields=properties(node), content=value(fields,'37010102')
+    if(!content) invalid()
+    attachments.push({filename:text(fields,'3707')||text(fields,'3704'),mimeType:text(fields,'370e')||'application/octet-stream',content})
+  }
+  const transport=text(props,'007d'), subject=text(props,'0037'), body=text(props,'1000')
+  const html=value(props,'10130102')
+  if(!transport&&!subject&&!body&&!html) invalid()
+  const from=text(props,'5d01')||text(props,'0c1f')
+  return {transport,subject,body,from,attachments,html:html?new TextDecoder().decode(html):''}
+}
+
+async function inspectImage(item){
+  const bytes=new Uint8Array(item.content.buffer||item.content)
+  const prefix=Array.from(bytes.slice(0,8),v=>v.toString(16).padStart(2,'0')).join('')
+  const types={'89504e470d0a1a0a':'png','ffd8ff':'jpeg','25504446':'pdf','504b0304':'zip','4d5a':'exe','47494638':'gif'}
+  const signature=Object.entries(types).find(([key])=>prefix.startsWith(key))?.[1]||''
+  const ext=item.filename?.split('.').pop().toLowerCase()
+  const allowed={jpeg:['jpg','jpeg','jfif'],zip:['zip','docx','pptx','xlsx','jar','odt','apk','docm','xlsm'],exe:['exe','dll','scr','sys']}
+  const mismatch=Boolean(signature&&ext&&!(allowed[signature]||[signature]).includes(ext))
+  const result={signature,mismatch,qr:[],qrState:'n/a'}
+  if(!['jpeg','png','gif'].includes(signature)) return result
+  result.qrState='unsupported'
+  if(!globalThis.BarcodeDetector || bytes.length>2097152) {
+    if(bytes.length>2097152) result.qrState='size limit'
+    return result
+  }
+  let image
+  try {
+    const reader=new BarcodeDetector({formats:['qr_code']})
+    image=await createImageBitmap(new Blob([item.content]))
+    result.qr=(await reader.detect(image)).map(code=>code.rawValue)
+    result.qrState=result.qr.length?'detected':'none detected'
+  }catch{ result.qrState='unavailable' }
+  finally{ image?.close() }
+  return result
+}
+
+async function parseParts(file) {
+  const parser=new PhishMIME.default()
+  const bytes=await file.arrayBuffer()
+  const msg=/\.msg$/i.test(file.name||'') ? readMsg(bytes) : null
+  const mail=await parser.parse(msg ? (msg.transport||'Subject: Outlook message')+'\r\n\r\n' : bytes)
+  const structure=[]
+  function walk(node,path){
+    structure.push(path+'  '+(node.contentType.parsed?.value||'text/plain'))
+    node.childNodes.forEach((child,i)=>walk(child,path+'.'+(i+1)))
+  }
+  if(msg){
+    mail.subject=msg.subject||mail.subject
+    if(!mail.from && msg.from) {
+      mail.from={address:msg.from}
+      mail.headers.push({key:'from',originalKey:'From',value:msg.from})
+    }
+    mail.attachments=msg.attachments
+    mail.text=msg.body
+    mail.html=msg.html
+    structure.push('Outlook MSG',...msg.attachments.map((a,i)=>'  '+(i+1)+'  '+a.mimeType))
+  } else walk(parser.root,'1')
+  return {mail,structure,source:msg?msg.transport:new TextDecoder().decode(bytes),format:msg?'MSG':'EML'}
+}
 async function inspectFile(file) {
-  const mail = await PhishMIME.default.parse(await file.arrayBuffer())
+  const {mail,structure,source,format} = await parseParts(file)
   const headers = mail.headers.map(h=>[h.originalKey,h.value])
   const values = key => mail.headers.filter(h=>h.key===key).map(h=>h.value)
   if(!headers.length || !mail.headers.some(h=>['from','to','date','subject','message-id','received','mime-version','content-type'].includes(h.key)))
@@ -185,7 +357,7 @@ async function inspectFile(file) {
   for(const item of mail.attachments){
     const bytes=item.content
     const digest=await crypto.subtle.digest('SHA-256',bytes)
-    files.push({name:item.filename || '(unnamed)',mime:item.mimeType,size:bytes.byteLength,
+    files.push({...await inspectImage(item),name:item.filename || '(unnamed)',mime:item.mimeType,size:bytes.byteLength,
       sha256:Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')})
   }
   const attachments=files.map(f=>f.name)
@@ -216,6 +388,7 @@ async function inspectFile(file) {
     tree.querySelectorAll('br,p,div,li,tr').forEach(n=>n.before('\n'))
     texts.push(tree.textContent.trim())
   }
+  for(const item of files) for(const code of item.qr) add(code)
   const urls=Object.keys(links), hosts=[...new Set(Object.values(links))]
   if(urls.length>2000) throw Error('More than 2,000 links. Use the Python analyzer for this message.')
   flag(10,'Unencrypted HTTP link',urls.filter(u=>/^http:/i.test(u)).join(', '),'Avoid opening unfamiliar links.')
@@ -223,12 +396,153 @@ async function inspectFile(file) {
   flag(25,'Link text and destination differ',mismatches.join(', '),'Check for approved redirect services.')
   const mixed=[...domains].filter(d=>d.split('.').some(l=>/[a-z]/.test(l)&&/[аеорсхуіјкмтвαορχ]/.test(l)))
   flag(20,'Possible mixed-script lookalike',mixed.join(', '),'Compare spelling with a verified domain.','Medium')
-  return {subject:mail.subject||'',headers,from,reply_to,checks,files,attachments,links,urls,mismatches,
+  return {source,structure,format,subject:mail.subject||'',headers,from,reply_to,checks,files,attachments,links,urls,mismatches,
     preview:[...new Set(texts.filter(Boolean))].join('\n\n'),hops:values('received').reverse(),findings,
     score:Math.min(100,findings.reduce((sum,f)=>sum+f.points,0))}
 }
 
-window.snapshot={"name": "demo.eml", "data": {"subject": "Ticket update", "from": ["Support \u003csupport@example.org>"], "reply_to": ["help@example.net"], "attachments": ["ticket.txt"], "files": [{"name": "ticket.txt", "mime": "text/plain", "size": 13, "sha256": "5e8c673d9ba4a71d024ff4adfcc24c425c0190b747d394a5537cdba555a8c9e4"}], "links": {"http://help.example.net/ticket/42": "help.example.net"}, "mismatches": [], "preview": "Training example. http://help.example.net/ticket/42", "headers": [["Received", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"], ["Received", "from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700"], ["Authentication-Results", "inbox.example.com; spf=fail; dkim=pass; dmarc=fail"], ["From", "Support \u003csupport@example.org>"], ["Reply-To", "help@example.net"], ["To", "student@example.com"], ["Subject", "Ticket update"], ["MIME-Version", "1.0"], ["Content-Type", "multipart/mixed; boundary=\"demo\""]], "checks": {"spf": "fail", "dkim": "pass", "dmarc": "fail"}, "findings": [{"points": 20, "reason": "Replies go to a different domain", "evidence": "example.org \u2192 example.net", "recommendation": "Confirm the reply domain with the sender through a known channel.", "confidence": "High", "severity": "High"}, {"points": 15, "reason": "SPF reported fail", "evidence": "inbox.example.com; spf=fail; dkim=pass; dmarc=fail", "recommendation": "Confirm which gateway inserted this authentication result.", "confidence": "Reported", "severity": "Medium"}, {"points": 25, "reason": "DMARC reported fail", "evidence": "inbox.example.com; spf=fail; dkim=pass; dmarc=fail", "recommendation": "Confirm which gateway inserted this authentication result.", "confidence": "Reported", "severity": "High"}, {"points": 10, "reason": "Unencrypted HTTP link", "evidence": "http://help.example.net/ticket/42", "recommendation": "Avoid opening the URL. Use a known bookmark instead.", "confidence": "High", "severity": "Medium"}], "score": 70, "urls": ["http://help.example.net/ticket/42"], "hops": ["from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"]}};
+window.snapshot={"name": "demo.eml", "data": {"subject": "Ticket update", "from": ["Support \u003csupport@example.org>"], "reply_to": ["help@example.net"], "attachments": ["ticket.txt"], "files": [{"name": "ticket.txt", "mime": "text/plain", "size": 13, "sha256": "5e8c673d9ba4a71d024ff4adfcc24c425c0190b747d394a5537cdba555a8c9e4"}], "links": {"http://help.example.net/ticket/42": "help.example.net"}, "mismatches": [], "preview": "Training example. http://help.example.net/ticket/42", "headers": [["Received", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"], ["Received", "from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700"], ["Authentication-Results", "inbox.example.com; spf=fail; dkim=pass; dmarc=fail"], ["From", "Support \u003csupport@example.org>"], ["Reply-To", "help@example.net"], ["To", "student@example.com"], ["Subject", "Ticket update"], ["MIME-Version", "1.0"], ["Content-Type", "multipart/mixed; boundary=\"demo\""]], "checks": {"spf": "fail", "dkim": "pass", "dmarc": "fail"}, "findings": [{"points": 20, "reason": "Replies go to a different domain", "evidence": "example.org \u2192 example.net", "recommendation": "Confirm the reply domain with the sender through a known channel.", "confidence": "High", "severity": "High"}, {"points": 15, "reason": "SPF reported fail", "evidence": "inbox.example.com; spf=fail; dkim=pass; dmarc=fail", "recommendation": "Confirm which gateway inserted this authentication result.", "confidence": "Reported", "severity": "Medium"}, {"points": 25, "reason": "DMARC reported fail", "evidence": "inbox.example.com; spf=fail; dkim=pass; dmarc=fail", "recommendation": "Confirm which gateway inserted this authentication result.", "confidence": "Reported", "severity": "High"}, {"points": 10, "reason": "Unencrypted HTTP link", "evidence": "http://help.example.net/ticket/42", "recommendation": "Avoid opening the URL. Use a known bookmark instead.", "confidence": "High", "severity": "Medium"}], "structure": ["1  multipart/mixed", "1.1  text/plain", "1.2  text/plain"], "source": "Received: from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700\nReceived: from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700\nAuthentication-Results: inbox.example.com; spf=fail; dkim=pass; dmarc=fail\nFrom: Support \u003csupport@example.org>\nReply-To: help@example.net\nTo: student@example.com\nSubject: Ticket update\nMIME-Version: 1.0\nContent-Type: multipart/mixed; boundary=\"demo\"\n\n--demo\nContent-Type: text/plain\n\nTraining example. http://help.example.net/ticket/42\n--demo\nContent-Type: text/plain\nContent-Transfer-Encoding: base64\nContent-Disposition: attachment; filename=\"ticket.txt\"\n\nU2FtcGxlIHRpY2tldA==\n--demo--\n", "format": "EML", "score": 70, "urls": ["http://help.example.net/ticket/42"], "hops": ["from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"]}};
+let indo=false, basic=true
+const t=(en,id)=>indo?id:en
+const prompts=[
+  [/\b(urgent|immediately|segera|mendesak|within 24 hours|secepatnya)\b/gi,'Time pressure','Desakan waktu'],
+  [/\b(password|kata sandi|otp|verification code|kode verifikasi|pin)\b/gi,'Credentials or codes','Kata sandi atau kode'],
+  [/\b(transfer|payment|invoice|bayar|pembayaran|rekening)\b/gi,'Money or billing','Uang atau tagihan'],
+  [/\b(suspended|deactivated|locked|diblokir|dinonaktifkan)\b/gi,'Account threats','Ancaman terhadap akun']
+]
+const explanations=[
+  [/Replies go/,'Different reply domain','Domain balasan berbeda','A help desk may use another provider. Confirm the address independently.','Layanan bantuan bisa memakai penyedia lain. Konfirmasi alamat lewat kanal resmi.'],
+  [/Multiple From/,'Multiple senders','Beberapa pengirim','Check forwarding and message formatting.','Periksa penerusan dan format pesan.'],
+  [/reported/,'Authentication issue','Masalah autentikasi','Forwarding can affect authentication. Verify the receiving gateway.','Penerusan bisa memengaruhi autentikasi. Periksa server penerima yang mencatat hasilnya.'],
+  [/executable/,'Potentially active file','Lampiran berpotensi aktif','An extension alone cannot identify malware. Keep the attachment closed.','Ekstensi saja tidak membuktikan malware. Jangan buka lampiran.'],
+  [/HTTP link/,'Unencrypted link','Tautan tanpa enkripsi','An older site may use HTTP. Navigate through a trusted address instead.','Situs lama bisa memakai HTTP. Gunakan alamat resmi yang kamu kenal.'],
+  [/Numeric/,'Unusual host','Alamat tujuan tidak biasa','International domains can be legitimate. Compare the exact hostname.','Domain internasional bisa sah. Cocokkan nama host dengan sumber resmi.'],
+  [/destination/,'Different link destination','Tujuan tautan berbeda','A tracking service may redirect links. Verify the final host.','Layanan pelacak bisa mengalihkan tautan. Periksa host tujuan.'],
+  [/lookalike/,'Mixed alphabets','Campuran alfabet','Multilingual names can be valid. Check the spelling carefully.','Nama multibahasa bisa sah. Periksa ejaan dengan teliti.']
+]
+function panel(id,en,idn){
+  const root=el(id)
+  root.replaceChildren()
+  block(root,'h3',t(en,idn))
+  return root
+}
+function detail(root,title,body){
+  const group=block(root,'details','')
+  block(group,'summary',title)
+  block(group,'code',body)
+}
+function preferences(){
+  document.body?.classList.toggle('basic',basic)
+  if(document.documentElement) document.documentElement.lang=indo?'id':'en'
+  el('simple').className=basic?'selected':''
+  el('advanced').className=basic?'':'selected'
+  for(const [id,en,idn] of [
+    ['language','ID','EN'],['simple','Simple','Ringkas'],['advanced','Analyst','Analis'],
+    ['demo','Load sample','Contoh'],['upload','Open files','Buka file'],
+    ['dropLabel','Drop up to 5 .eml or .msg files · 5 MiB each','Tarik hingga 5 file .eml atau .msg · Maks. 5 MiB per file'],
+    ['pasteLabel','Paste raw email','Tempel sumber email'],['paste','Analyze text','Analisis teks'],
+    ['clear','Clear session','Hapus sesi'],['copy','Copy IOCs','Salin IOC'],['print','Print / Save PDF','Cetak / Simpan PDF'],
+    ['save','Export JSON','Ekspor JSON'],['sourceLabel','Raw source / MSG transport headers','Sumber asli / header transport MSG'],
+    ['disclaimer','Rule score, capped at 100. Header claims can be forged. A low score does not guarantee safety.','Skor aturan maksimal 100. Header dapat dipalsukan. Skor rendah tidak menjamin keamanan.']
+  ]) put(id,t(en,idn))
+  const labels=[
+    ['h1','Message inspector','Pemeriksa email'],['#risk h3','Risk factors','Faktor risiko'],['#journey h3','Message route','Rute pesan'],
+    ['#body h3','Message preview','Pratinjau pesan'],['#body p','Text only · External images blocked','Teks saja · Gambar eksternal diblokir'],
+    ['#network h3','IOC relationship graph','Grafik hubungan IOC'],['#network p','Choose a branch to inspect.','Pilih cabang untuk memeriksa detail.'],
+    ['#artifacts h3','Links & attachments','Tautan dan lampiran'],['#compare h3','Compare reports','Bandingkan laporan'],
+    ['#case h3','Investigation notes','Catatan investigasi'],['#inspector h3','Header inspector','Pemeriksa header']
+  ]
+  for(const [selector,en,idn] of labels){
+    const node=document.querySelector?.(selector)
+    if(node) node.textContent=t(en,idn)
+  }
+  document.querySelectorAll?.('aside a').forEach((a,i)=>{
+    a.textContent='0'+(i+1)+'　'+t(['Overview','Findings','Message','IOC graph','Artifacts','Headers','Compare','Learn'][i],['Ringkasan','Temuan','Pesan','Grafik IOC','Artefak','Header','Perbandingan','Belajar'][i])
+  })
+  if(!window.snapshot) put('mode',t('Local Python server · MSG in browser','Server Python lokal · MSG di browser'))
+  else put('mode',t('Analyzed in this browser. Your email stays on this device.','Analisis di browser. Email tetap di perangkat ini.'))
+  el('filter').placeholder=t('Search names or values','Cari nama atau isi header')
+  const learn=panel('learn','Learning center','Pusat belajar')
+  detail(learn,t('Get an email file','Cara mendapatkan file email'),t('Gmail web: open the message → More (⋮) → Download message. Outlook web: open More actions → Save as or Download. In classic Outlook, use File → Save As → Outlook Message Format. Menu names vary.','Gmail web: buka pesan → Lainnya (⋮) → Download pesan. Outlook web: Tindakan lainnya → Simpan sebagai atau Unduh. Outlook klasik: File → Simpan sebagai → Outlook Message Format. Nama menu bisa berbeda.'))
+  detail(learn,t('What is an IOC?','Apa itu IOC?'),t('An indicator of compromise is an observable clue such as a URL or file hash. Investigate its context before blocking it.','Indikator kompromi adalah petunjuk seperti URL atau hash file. Periksa konteksnya sebelum memblokir.'))
+  detail(learn,t('How the score works','Cara kerja skor'),t('Low 0–24 · Moderate 25–59 · High 60–100. Reply domain +20, repeated From +20, SPF +15, DKIM +15, DMARC +25, executable extension +30, HTTP +10, numeric or internationalized host +15, misleading label +25, mixed alphabets +20.','Rendah 0–24 · Sedang 25–59 · Tinggi 60–100. Domain balasan +20, From berulang +20, SPF +15, DKIM +15, DMARC +25, ekstensi aktif +30, HTTP +10, host numerik atau internasional +15, teks tautan berbeda +25, campuran alfabet +20.'))
+  detail(learn,t('Privacy & limits','Privasi dan batasan'),t('Five reports in memory. Clear before sharing your screen. JSON can include private message source. MSG support covers ordinary text, HTML and file attachments. QR scanning depends on browser support.','Lima laporan di memori. Hapus sesi sebelum berbagi layar. JSON dapat memuat sumber pesan pribadi. MSG mendukung teks biasa, HTML dan lampiran file. Pemindaian QR bergantung pada browser.'))
+}
+function investigate(d){
+  const advice=panel('advice','What should I do?','Apa yang harus dilakukan?')
+  block(advice,'p',d.score>=60?t('Pause. Leave links and files closed. Verify the request separately and report it to your security team.','Jangan buka tautan atau file. Konfirmasi lewat kanal lain dan laporkan ke tim keamanan.'):t('Check the sender and request independently. Never share passwords or verification codes by email.','Konfirmasi pengirim dan permintaan secara terpisah. Jangan bagikan kata sandi atau kode verifikasi lewat email.'))
+  const steps=[
+    t('Confirm the sender outside this email','Konfirmasi pengirim di luar email ini'),
+    t('Check destinations and attachment types','Periksa tujuan tautan dan jenis lampiran'),
+    t('Record your decision or escalate','Catat keputusan atau teruskan ke tim keamanan')
+  ]
+  d.reviewed??=[false,false,false]
+  steps.forEach((step,i)=>{
+    const line=block(advice,'label','')
+    const check=block(line,'input','')
+    check.type='checkbox'
+    check.checked=d.reviewed[i]
+    check.onchange=()=>{d.reviewed[i]=check.checked}
+    line.append(document.createTextNode(' '+step))
+  })
+  if(d.format==='MSG') block(advice,'p',t('Partial Outlook view. RTF, embedded messages and missing transport data may limit findings.','Tampilan Outlook terbatas. RTF, pesan tersemat dan data transport yang hilang dapat membatasi temuan.'))
+  const anatomy=panel('anatomy','Email anatomy','Anatomi email')
+  for(const [key,value,tip] of [
+    ['From',d.from.join(', '),t('Claimed sender. Check the address behind the display name.','Identitas yang diklaim. Periksa alamat di balik nama pengirim.')],
+    ['Reply-To',d.reply_to.join(', '),t('Where a reply would go.','Alamat tujuan saat membalas.')],
+    ['SPF',d.checks.spf,t('Sending server authorization for the envelope domain.','Izin server pengirim untuk domain amplop email.')],
+    ['DKIM',d.checks.dkim,t('Reported signature validation for signed content.','Hasil pemeriksaan tanda tangan pada konten yang ditandatangani.')],
+    ['DMARC',d.checks.dmarc,t('Alignment of the visible From domain with authenticated SPF or DKIM.','Keselarasan domain From dengan domain SPF atau DKIM yang lolos.')]
+  ]) detail(anatomy,key+' · '+(value||'—'),tip)
+  const content=panel('content','Language cues','Petunjuk bahasa')
+  const body=d.preview||''
+  const found=[]
+  for(const [regex,en,idn] of prompts){
+    const match=(d.subject+' '+body).match(regex)
+    if(match) found.push(t(en,idn)+' · '+[...new Set(match)].slice(0,5).join(', '))
+  }
+  block(content,'p',found.length?found.join(' / '):t('No matching phrases.','Tidak ada frasa yang cocok.'))
+  block(content,'small',t('Context only. These signals do not change the score.','Sebagai konteks saja. Petunjuk ini tidak mengubah skor.'))
+  if(found.length && body){
+    const preview=el('preview')
+    preview.replaceChildren()
+    const pattern=new RegExp(prompts.map(([r])=>r.source).join('|'),'gi')
+    let last=0,count=0
+    for(const m of body.matchAll(pattern)){
+      if(++count>150) break
+      preview.append(document.createTextNode(body.slice(last,m.index)))
+      block(preview,'mark',m[0])
+      last=m.index+m[0].length
+    }
+    preview.append(document.createTextNode(body.slice(last)))
+  }
+  const urlinfo=panel('urlinfo','URL inspector','Pemeriksa URL')
+  for(const raw of d.urls){
+    try{
+      const u=new URL(raw)
+      detail(urlinfo,u.hostname,[u.protocol+' // '+u.host,t('Path','Jalur')+' · '+u.pathname,t('Query','Parameter')+' · '+u.search,t('Fragment','Fragmen')+' · '+u.hash,raw].join('\n'))
+    }catch{block(urlinfo,'code',raw)}
+  }
+  if(!d.urls.length) block(urlinfo,'p',t('No HTTP links.','Tidak ada tautan HTTP.'))
+  put('structure',d.structure?.join('\n')||'—')
+  put('source',d.source||'—')
+  el('notes').value=d.notes||''
+  put('printedNotes',d.notes||'')
+  const choices=recent.filter(x=>x.data!==d)
+  el('other').replaceChildren(...choices.map((item,i)=>new Option(item.name+' · '+item.data.score,String(i))))
+  el('other').hidden=!choices.length
+  el('other').onchange=()=>{
+    const second=choices[Number(el('other').value)||0]?.data
+    const out=el('differences')
+    out.replaceChildren()
+    if(!second) return put('differences',t('Open a second message to compare.','Buka pesan kedua untuk membandingkan.'))
+    for(const [key,a,b] of [['Subject',d.subject,second.subject],['From',d.from,second.from],['Reply-To',d.reply_to,second.reply_to],[t('Score','Skor'),d.score,second.score],['URL',d.urls,second.urls],['Files',d.attachments,second.attachments],['SPF / DKIM / DMARC',Object.values(d.checks),Object.values(second.checks)]]){
+      block(out,'code',(String(a)===String(b)?'＝ ':'≠ ')+key+'\nA  '+String(a)+'\nB  '+String(b))
+    }
+  }
+  el('other').onchange()
+}
+
 const el = id => document.getElementById(id)
 const put = (id, value) => el(id).textContent = value
 let report
@@ -259,19 +573,24 @@ function headers(query='') {
 }
 
 function evidence(data) {
-  put('preview',data.preview || 'No readable text body')
+  put('preview',data.preview || t('No readable text body','Tidak ada teks yang dapat dibaca'))
   el('filter').value=''
   headers()
   const list=el('findings')
   list.replaceChildren()
   for(const f of data.findings) {
     const entry=block(list,'section','')
-    block(entry,'b','+'+f.points+'  ·  '+f.reason)
-    block(entry,'small',f.severity+' severity  /  Confidence: '+f.confidence)
+    const rule=explanations.find(([rx])=>rx.test(f.reason))
+    const title=indo&&rule?rule[2]+(f.reason.includes('reported')?' · '+f.reason.split(' ')[0]:''):f.reason
+    block(entry,'b','+'+f.points+'  ·  '+title)
+    const bar=block(entry,'meter','')
+    bar.max=30
+    bar.value=f.points
+    if(!basic) block(entry,'small',f.severity+' severity  /  Confidence: '+f.confidence)
     block(entry,'code',f.evidence)
-    block(entry,'p',f.recommendation)
+    block(entry,'p',rule?t(rule[3],rule[4]):f.recommendation)
   }
-  if(!data.findings.length) put('findings','No rules matched. Review manually.')
+  if(!data.findings.length) put('findings',t('No rules matched. Review manually.','Tidak ada aturan yang cocok. Periksa secara manual.'))
   const items=el('items')
   items.replaceChildren()
   for(const url of data.urls) block(items,'code',url)
@@ -279,9 +598,11 @@ function evidence(data) {
     const entry=block(items,'section','')
     block(entry,'b',file.name)
     block(entry,'small',file.mime+' · '+(file.size===null?'Nested content':file.size+' bytes'))
+    if(file.signature) block(entry,'code',file.signature.toUpperCase()+(file.mismatch?t(' · Extension differs',' · Ekstensi berbeda'):''))
+    if(file.qrState&&file.qrState!=='n/a') block(entry,'code','QR · '+file.qrState+'\n'+file.qr.join('\n'))
     block(entry,'code','SHA-256  '+(file.sha256 || 'Unavailable'))
   }
-  if(!data.files.length && !data.urls.length) put('items','No links or attachments')
+  if(!data.files.length && !data.urls.length) put('items',t('No links or attachments','Tidak ada tautan atau lampiran'))
   const groups=[
     ['Sender',data.from],['Reply-To',data.reply_to],
     ['Hosts',Object.entries(data.links).map(([url,host])=>host+' → '+url)],
@@ -308,6 +629,7 @@ el('theme').onclick=()=>{
 }
 
 function render(data, name) {
+  activeName=name
   report = data
   const score = data.score
   const band = score >= 60 ? 2 : score >= 25 ? 1 : 0
@@ -315,25 +637,34 @@ function render(data, name) {
   el('report').style.setProperty('--arc', score + '%')
   put('status', name)
   put('score',score)
-  put('level',['LOW','MODERATE','HIGH'][band] + ' RISK')
+  put('level',t(['LOW','MODERATE','HIGH'][band]+' RISK','RISIKO '+['RENDAH','SEDANG','TINGGI'][band]))
   put('subject',data.subject || '(No subject)')
-  put('sender','From · ' + (data.from.join(', ') || 'Unknown'))
-  put('reply','Reply-To · ' + (data.reply_to.join(', ') || 'Not specified'))
+  put('sender',t('From · ','Dari · ') + (data.from.join(', ') || t('Unknown','Tidak diketahui')))
+  put('reply','Reply-To · ' + (data.reply_to.join(', ') || t('Not specified','Tidak dicantumkan')))
   rows('checks', Object.entries(data.checks).map(([k,v])=>[k.toUpperCase(),v.toUpperCase(),v]))
   rows('route',data.hops.map((h,i)=>[h,'#'+(i+1)]))
   evidence(data)
+  investigate(data)
   el('report').hidden=false
 }
 let request = 0
 const recent = []
 el("recent").onchange = () => {
+  ++batchId
   ++request
   const item = recent[Number(el("recent").value)]
   if(item) render(item.data,item.name)
 }
 el("clear").onclick = () => {
   ++request
+  ++batchId
+  activeName=''
   recent.length = 0
+  el('other').onchange=null
+  el('other').replaceChildren()
+  el('notes').value=el('raw').value=''
+  el('pasteBox').open=false
+  for(const id of ['batch','content','printedNotes','anatomy','advice','structure','source','differences','urlinfo']) put(id,'')
   report = null
   el("filter").value=""
   el("recent").replaceChildren()
@@ -344,19 +675,30 @@ el("clear").onclick = () => {
 async function load(file) {
   const current = ++request
   el('report').hidden=true
-  put('status','Analyzing…')
+  put('status',t('Analyzing…','Menganalisis…'))
   try {
-    if(file && (!/\.eml$/i.test(file.name) || !file.size || file.size>5242880))
-      throw Error('Choose a non-empty .eml file up to 5 MiB.')
+    if(file && (!/\.(eml|msg)$/i.test(file.name) || !file.size || file.size>5242880))
+      throw Error(t('Choose a non-empty .eml or .msg file up to 5 MiB.','Pilih .eml atau .msg berisi data hingga 5 MiB.'))
     let result
-    if(typeof inspectFile==='function'){
-      result=file ? await inspectFile(file) : window.snapshot.data
+    if(typeof inspectFile==='function' && (window.snapshot || /\.msg$/i.test(file?.name))){
+      result=file ? await inspectFile(file) : {...window.snapshot.data}
     } else {
       const response = file ? await fetch('/analyze',{method:'POST',headers:{'Content-Type':'message/rfc822'},body:file}) : await fetch('/sample')
       if(!response.ok) throw Error('Unable to read this message. Check the email format.')
       result = await response.json()
+      if(file && typeof parseParts==='function'){
+        const parsed=await parseParts(file)
+        result.source=parsed.source
+        result.structure=parsed.structure
+        for(const [i,item] of parsed.mail.attachments.entries()){
+          const target=result.files[i]
+          if(target&&target.name===(item.filename||'(unnamed)')) Object.assign(target,await inspectImage(item))
+        }
+      }
     }
     if(current!==request) return
+    if(!result.headers || !result.files || !result.links)
+      throw Error('Outdated server. Restart python3 -m backend.server and reload this page.')
     const name = file ? file.name : "Sample · demo.eml"
     recent.unshift({name,data:result})
     recent.splice(5)
@@ -364,16 +706,67 @@ async function load(file) {
     el("history").hidden=false
     render(result,name)
   } catch(error) {
-    if(current===request) put('status',error.message)
+    if(current===request) put('status',!file && typeof inspectFile!=='function'
+      ? 'Sample unavailable. Start python3 -m backend.server and open http://127.0.0.1:8765/ · '+error.message
+      : error.message)
+    return error.message
   }
 }
+let batchId=0
+let activeName=''
+function refresh(){
+  preferences()
+  if(report&&!el('report').hidden) render(report,activeName)
+}
+el('simple').onclick=()=>{basic=true;refresh()}
+el('advanced').onclick=()=>{basic=false;refresh()}
+el('language').onclick=()=>{indo=!indo;refresh()}
+el('notes').oninput=()=>{
+  if(report) report.notes=el('notes').value
+  put('printedNotes',el('notes').value)
+}
+function indicators(){
+  return [...new Set([...report.from,...report.reply_to,...report.urls,...Object.values(report.links),...report.files.map(f=>f.sha256)].filter(Boolean))].join('\n')
+}
+el('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(indicators())
+    put('status',t('Copied indicators','IOC disalin'))
+  }catch{put('status',t('Clipboard unavailable. Download IOC.txt.','Gunakan unduhan IOC.txt.'))}
+}
+el('ioc').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([indicators()],{type:'text/plain'}))
+  link.download='PhishLens-IOC.txt'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+async function batch(files){
+  if(!files.length) return
+  const token=++batchId
+  ++request
+  put('batch','')
+  if(files.length>5) return put('batch',t('Choose up to five messages.','Pilih maksimal lima pesan.'))
+  const results=[]
+  let last
+  for(const file of files){
+    const error=await load(file)
+    if(token!==batchId) return
+    if(!error) last=report
+    results.push(file.name+' · '+(error||report.score+'/100'))
+  }
+  if(last&&el('report').hidden) render(last,recent[0].name)
+  if(files.length>1) put('batch',results.join('\n'))
+}
+el('paste').onclick=()=>batch([new File([el('raw').value],'paste.eml')])
+preferences()
+
 el('upload').onclick=()=>el('file').click()
 el('file').onchange=e=>{
-  const file=e.target.files[0]
-  if(file) load(file)
+  batch(Array.from(e.target.files))
   e.target.value=''
 }
-el('demo').onclick=()=>load()
+el('demo').onclick=()=>{++batchId;put('batch','');load()}
 window.onbeforeprint=()=>{if(report) headers()}
 el('print').onclick=()=>{
   headers()
@@ -387,8 +780,9 @@ el('save').onclick=()=>{
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
-if(typeof inspectFile==='function'){
+if(!window.snapshot || typeof inspectFile==='function'){
   const drop=el('drop')
+  if(!window.snapshot) put('mode','Local Python server · MSG in browser')
   drop.hidden=false
   drop.onclick=el('upload').onclick
   drop.ondragover=e=>{ e.preventDefault(); drop.className='over' }
@@ -397,12 +791,12 @@ if(typeof inspectFile==='function'){
     e.preventDefault()
     drop.className=''
     const files=e.dataTransfer.files
-    if(files.length===1) return load(files[0])
-    else { ++request; el('report').hidden=true; put('status','Drop one .eml at a time.') }
+    return batch(Array.from(files))
   }
   load()
-} else if(window.snapshot){
+} else {
   el('actions').hidden=true
   render(window.snapshot.data,window.snapshot.name)
-} else load()
+  el('pasteBox').hidden=true
+}
 </script></html>

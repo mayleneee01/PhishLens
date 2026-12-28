@@ -58,7 +58,14 @@ def analyze(data):
     flag(20, 'Possible mixed-script lookalike',
          ', '.join(filter(None, map(lookalike, domains))),
          'Compare the spelling with an independently verified domain.', 'Medium')
+    structure = []
+    def visit(part, path):
+        structure.append(f"{path}  {part.get_content_type()}")
+        for index, child in enumerate(part.iter_parts(), 1):
+            visit(child, f"{path}.{index}")
+    visit(msg, '1')
     return dict(**report, **evidence, checks=checks, findings=findings,
+                structure=structure, source=data.decode('utf-8', 'replace'), format='EML',
                 score=min(100, sum(f['points'] for f in findings)),
                 urls=list(urls), hops=[str(v) for v in reversed(msg.get_all('Received', []))])
 
@@ -74,6 +81,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path == '/engine.js':
+            bundle = b'\n'.join((ROOT/'frontend'/n).read_bytes() for n in ('postal-mime.js','msg.js','browser.js'))
+            return self.send_data(bundle,'text/javascript')
         if self.path == '/sample':
             result = analyze((ROOT/'samples/demo.eml').read_bytes())
             return self.send_data(json.dumps(result).encode())
@@ -82,7 +92,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path not in files:
             return self.send_error(404)
         name, mime = files[self.path]
-        self.send_data((ROOT/'frontend'/name).read_bytes(), mime)
+        data = (ROOT/'frontend'/name).read_bytes()
+        if name == 'index.html':
+            data = data.replace(b'<script src="/app.js"', b'<script src="/engine.js"></script><script src="/app.js"')
+        self.send_data(data, mime)
 
     def do_POST(self):
         if self.path != '/analyze' or self.headers.get('Content-Type') != 'message/rfc822':

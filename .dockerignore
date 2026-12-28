@@ -10,3 +10,6 @@
 !samples/demo.eml
 **/__pycache__
 !LICENSE
+!frontend/postal-mime.js
+!frontend/msg.js
+!frontend/browser.js

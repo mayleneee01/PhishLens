@@ -57,6 +57,14 @@ Released under the [MIT License](LICENSE).
 
 ## Browser analyzer
 
-Open docs/report.html or demo.html directly in a modern browser, or follow the upload link on the portfolio page. Select or drop one .eml file up to 5 MiB. No server or CDN is needed. The static page disables network connections via Content Security Policy. It includes PostalMime 2.7.4 (MIT, license embedded in frontend/postal-mime.js) and uses Web Crypto for decoded attachment digests. Use HTTPS or a secure local context.
+Open docs/report.html or demo.html directly in a modern browser, or follow the upload link on the portfolio page. Select or drop up to five .eml or .msg files of up to 5 MiB each. No server or CDN is needed. The static page disables network connections via Content Security Policy. It includes PostalMime 2.7.4 (MIT, license embedded in frontend/postal-mime.js) and uses Web Crypto for decoded attachment digests. Use HTTPS or a secure local context.
 
 The Python service and browser analyzer use separate MIME parsers. Malformed messages, internationalized domains and transfer encodings can yield different results. In particular, verify hashes of unencoded text parts against the original because line endings can vary. The browser limits results to 2,000 URLs. Header results remain unverified. Keep private reports out of docs and Git. Rebuild public files with python3 -m backend.pages using the synthetic fixture only.
+
+## 2.0 preview · Guided review
+
+Use **Simple** for a decision checklist, sender and authentication explanations, phrase highlights and evidence. Switch to **Analyst** to see routing, the relationship graph, expanded URL fields, raw EML text, MIME hierarchy and notes. **ID / EN** switches the main interface and guidance. Some technical labels, errors and evidence remain in English. Review checkmarks and notes stay with a session report and appear in JSON. Compare uses A for the active report and B for the selection. A batch keeps the latest five successful reports. Paste supports complete RFC 822 text.
+
+**Privacy:** JSON now contains decoded raw source, potentially including encoded attachment data. IOC downloads may include private query strings. Review before sharing. Use synthetic data for demos. The static page stays in browser memory. On localhost, EML analysis uses Python with supplementary browser parsing. MSG parsing happens in the browser. The Python POST endpoint is EML-only.
+
+**Coverage:** The bounded MSG reader handles common CFB streams for plain text, UTF-8 HTML, transport headers and ordinary file attachments. Embedded objects, RTF-only bodies, protected messages and other encodings can be incomplete or unsupported. Export as EML when possible. QR decoding uses the browser BarcodeDetector API on supported PNG, JPEG and GIF attachments up to 2 MiB. Unsupported, skipped or unreadable images cannot rule out QR content. QR text is displayed without navigation. Static analysis includes decoded QR URLs in link checks. The Python service scores original message links only. Signature hints cover PNG, JPEG, GIF, PDF, ZIP and PE-like prefixes. These hints and phrase matches are contextual, not malware verdicts.
