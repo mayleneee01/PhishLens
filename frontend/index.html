@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishLens · Email analysis</title><link rel="stylesheet" href="/style.css">
+<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><small>● &nbsp; Local analysis</small></nav></header>
+<main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open .eml (5 MiB)</button><input type="file" accept=".eml" hidden id="file"></div></div>
+<p id="status" role="status"></p>
+<div id="history" hidden><select id="recent" aria-label="Recent reports"></select> <button id="clear">Clear session</button></div>
+<section id="report" hidden>
+<div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div class="message"><label id="level"></label><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div></div><div id="checks"></div></div>
+<div class="grid"><article><h3>Risk factors</h3><div id="findings"></div></article><article><h3>Message route</h3><div id="route"></div></article></div>
+<article><h3>Links &amp; attachments</h3><div id="items"></div></article>
+<p>Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
+<footer><button id="save">Export JSON</button> <button id="print">Print / PDF</button></footer></section>
+</main><script src="/app.js"></script></html>

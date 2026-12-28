@@ -1,0 +1,20 @@
+Received: from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700
+Received: from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700
+Authentication-Results: inbox.example.com; spf=fail; dkim=pass; dmarc=fail
+From: Support <support@example.org>
+Reply-To: help@example.net
+To: student@example.com
+Subject: Ticket update
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="demo"
+
+--demo
+Content-Type: text/plain
+
+Training example. http://help.example.net/ticket/42
+--demo
+Content-Type: text/plain
+Content-Disposition: attachment; filename="ticket.txt"
+
+Sample ticket
+--demo--

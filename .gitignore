@@ -1,0 +1,17 @@
+__pycache__/
+.venv/
+.env*
+node_modules/
+.next/
+*.[eE][mM][lL]
+!samples/demo.eml
+
+*.html
+!frontend/index.html
+!demo.html
+*report*.json
+
+!docs/index.html
+!docs/report.html
+
+PhishLens-release.zip

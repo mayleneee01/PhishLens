@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!backend/
+!backend/*.py
+!frontend/
+!frontend/index.html
+!frontend/app.js
+!frontend/style.css
+!samples/
+!samples/demo.eml
+**/__pycache__

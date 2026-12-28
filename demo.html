@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishLens · Email analysis</title><style>*{box-sizing:border-box}
+body{margin:0;background:#091014;color:#eef5f6;font:15px/1.55 system-ui,sans-serif}
+nav,main{width:min(1080px,92%);margin:auto}
+header{border-bottom:1px solid #253139}
+nav,.bar,strong,.row,footer,.summary{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{height:74px}strong{font-size:21px;letter-spacing:-.7px;gap:10px}
+svg,nav small,label,.pass{color:#55e2b1}
+main{padding:42px 0}
+label,#checks,.row span,#status{font:12px/1.6 monospace;letter-spacing:1px}
+h1,h2,h3{margin:0;letter-spacing:-.04em}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:26px;margin:3px 0 10px}
+h3{font-size:18px;margin-bottom:12px}
+button{background:#15232a;border:1px solid #34464d;border-radius:8px;color:inherit;font:600 14px system-ui;padding:11px 16px;cursor:pointer}
+button:hover{filter:brightness(1.2)}
+.primary{background:#64e6b7;color:#09271e;border-color:transparent;margin-left:6px}
+p,.message div,small{font-size:14px;color:#a3b6be}
+#status{margin:18px 0;letter-spacing:0}
+.summary,article{background:#101b21;border:1px solid #293940;border-radius:15px;padding:24px;overflow-wrap:anywhere}
+.summary{gap:30px;padding:30px;background:linear-gradient(115deg,#16272d,#101b21 68%)}
+.message{flex:1;min-width:0}
+#dial{position:relative;background:conic-gradient(var(--tone) var(--arc),#2b393d 0);border-radius:50%;width:132px;height:132px;display:grid;place-content:center;text-align:center}
+#dial:before{content:'';position:absolute;inset:8px;background:#142329;border-radius:50%}
+#dial>*{position:relative}#score{font-size:42px;line-height:1.1}
+#level{color:var(--tone)}
+#checks{width:200px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+article{min-width:0}
+.row{padding:11px 0;border-top:1px solid #28373e;font-size:14px;color:#cedde1}
+.row span{flex:none;color:#f8b86b}
+#checks .row{font-size:12px}
+#checks .row:first-child{border:0}
+#checks .pass{color:#55e2b1}
+#checks .unknown{color:#9aaab0}
+footer{justify-content:flex-end}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.summary,.bar{align-items:flex-start;flex-direction:column}.summary{gap:16px;padding:20px}#checks,.message{width:100%}main{padding:24px 0}#dial{width:104px;height:104px}#score{font-size:32px}}
+@media print{#actions,footer{display:none}body{background:white;color:black}article,.summary,#dial:before{background:white}.row,p,.message div,#level,#checks span,.row span,label,small{color:black!important}article,.summary{break-inside:avoid}}
+#history{margin-bottom:16px}
+#recent{max-width:100%;padding:11px;border:1px solid #34464d;border-radius:8px;color:#edf6f6;background:#101b21;font:14px system-ui}
+#status{overflow-wrap:anywhere}
+@media print{#history{display:none}}
+</style>
+<header><nav><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="14" cy="14" r="11"/><path d="M22 22L30 30M7 11l7 5 7-5M7 16l7 5 7-5"/></svg> PhishLens</strong><small>● &nbsp; Local analysis</small></nav></header>
+<main><div class="bar"><div><label>EMAIL FORENSICS</label><h1>Message inspector</h1></div><div id="actions"><button id="demo">Load sample</button> <button class="primary" id="upload">↑ &nbsp; Open .eml (5 MiB)</button><input type="file" accept=".eml" hidden id="file"></div></div>
+<p id="status" role="status"></p>
+<div id="history" hidden><select id="recent" aria-label="Recent reports"></select> <button id="clear">Clear session</button></div>
+<section id="report" hidden>
+<div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div class="message"><label id="level"></label><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div></div><div id="checks"></div></div>
+<div class="grid"><article><h3>Risk factors</h3><div id="findings"></div></article><article><h3>Message route</h3><div id="route"></div></article></div>
+<article><h3>Links &amp; attachments</h3><div id="items"></div></article>
+<p>Scores use simple rules capped at 100. Authentication results come from the first Authentication-Results header and may be forged. A low score does not guarantee safety.</p>
+<footer><button id="save">Export JSON</button> <button id="print">Print / PDF</button></footer></section>
+</main><script>window.snapshot={"name": "demo.eml", "data": {"subject": "Ticket update", "from": ["Support \u003csupport@example.org>"], "reply_to": ["help@example.net"], "attachments": ["ticket.txt"], "checks": {"spf": "fail", "dkim": "pass", "dmarc": "fail"}, "findings": [{"points": 20, "reason": "Replies go to a different domain"}, {"points": 15, "reason": "SPF reported fail"}, {"points": 25, "reason": "DMARC reported fail"}, {"points": 10, "reason": "Unencrypted HTTP link"}], "score": 70, "urls": ["http://help.example.net/ticket/42"], "hops": ["from mail.example.org by relay.example.net; Mon, 28 Dec 2026 09:01:00 +0700", "from relay.example.net by inbox.example.com; Mon, 28 Dec 2026 09:02:00 +0700"]}};
+const el = id => document.getElementById(id)
+const put = (id, value) => el(id).textContent = value
+let report
+function rows(id, entries) {
+  el(id).replaceChildren()
+  for (const [title, value, tone] of entries) {
+    const row = document.createElement('div')
+    row.className = 'row'
+    const tag = document.createElement('span')
+    tag.textContent = value
+    tag.className = tone || ''
+    row.append(document.createTextNode(title), tag)
+    el(id).append(row)
+  }
+  if (!entries.length) put(id, 'None found')
+}
+function render(data, name) {
+  report = data
+  const score = data.score
+  const band = score >= 60 ? 2 : score >= 25 ? 1 : 0
+  el('report').style.setProperty('--tone', ['#55e2b1','#ffbf63','#ff826f'][band])
+  el('report').style.setProperty('--arc', score + '%')
+  put('status', name)
+  put('score',score)
+  put('level',['LOW','MODERATE','HIGH'][band] + ' RISK')
+  put('subject',data.subject || '(No subject)')
+  put('sender','From · ' + (data.from.join(', ') || 'Unknown'))
+  put('reply','Reply-To · ' + (data.reply_to.join(', ') || 'Not specified'))
+  rows('checks', Object.entries(data.checks).map(([k,v])=>[k.toUpperCase(),v.toUpperCase(),v]))
+  rows('findings',data.findings.map(f=>[f.reason,'+'+f.points]))
+  rows('route',data.hops.map((h,i)=>[h,'#'+(i+1)]))
+  rows('items',[...data.urls.map(u=>[u,'URL']),...data.attachments.map(a=>[a,'FILE'])])
+  el('report').hidden=false
+}
+let request = 0
+const recent = []
+el("recent").onchange = () => {
+  ++request
+  const item = recent[Number(el("recent").value)]
+  if(item) render(item.data,item.name)
+}
+el("clear").onclick = () => {
+  ++request
+  recent.length = 0
+  report = null
+  el("recent").replaceChildren()
+  el("history").hidden = el("report").hidden = true
+  for(const id of ["score","level","subject","sender","reply","checks","findings","route","items"]) put(id,"")
+  put("status","Session cleared. Open an email or load the sample.")
+}
+async function load(file) {
+  const current = ++request
+  el('report').hidden=true
+  put('status','Analyzing…')
+  try {
+    if(file && (!/\.eml$/i.test(file.name) || !file.size || file.size>5242880))
+      throw Error('Choose a non-empty .eml file up to 5 MiB.')
+    const response = file ? await fetch('/analyze',{method:'POST',headers:{'Content-Type':'message/rfc822'},body:file}) : await fetch('/sample')
+    if(!response.ok) throw Error('Unable to read this message. Check the email format.')
+    const result = await response.json()
+    if(current!==request) return
+    const name = file ? file.name : "Sample · demo.eml"
+    recent.unshift({name,data:result})
+    recent.splice(5)
+    el("recent").replaceChildren(...recent.map((item,i)=>new Option(item.name+" · "+item.data.score+"/100",String(i))))
+    el("history").hidden=false
+    render(result,name)
+  } catch(error) {
+    if(current===request) put('status',error.message)
+  }
+}
+el('upload').onclick=()=>el('file').click()
+el('file').onchange=e=>{
+  const file=e.target.files[0]
+  if(file) load(file)
+  e.target.value=''
+}
+el('demo').onclick=()=>load()
+el('print').onclick=()=>window.print()
+el('save').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+  link.download='phishlens-report.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+if(window.snapshot){
+  el('actions').hidden=true
+  render(window.snapshot.data,window.snapshot.name)
+} else load()
+</script></html>

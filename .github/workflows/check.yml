@@ -1,0 +1,16 @@
+name: PhishLens checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -v
+      - run: node tests/dashboard.cjs
+      - run: docker compose up --build --wait
+      - run: |
+          curl -fsS -H 'Content-Type: message/rfc822' --data-binary @samples/demo.eml http://127.0.0.1:8765/analyze | python3 -c 'import json,sys; assert json.load(sys.stdin)["score"] == 70'
+      - if: always()
+        run: docker compose down
