@@ -9,15 +9,26 @@ const element = () => ({
 })
 const ids = Object.fromEntries([...html.matchAll(/id="(.*?)"/g)].map(m=>[m[1],element()]))
 let anchor
-const ctx = { document:{getElementById:id=>ids[id],createElement:tag=>tag==='a'?(anchor=element()):element(),createTextNode:String},
+const ctx = {TextEncoder,TextDecoder,Uint8Array,ArrayBuffer,ReadableStream,atob,btoa,crypto:require("node:crypto").webcrypto, document:{getElementById:id=>ids[id],createElement:tag=>tag==='a'?(anchor=element()):element(),createTextNode:String},
   window:{}, Option:class {},URL,Blob,setTimeout:fn=>fn() }
 vm.runInNewContext(script,ctx)
 assert.equal(ids.score.textContent,70)
-assert.equal(ids.actions.hidden,true)
-ctx.fetch=async()=>({ok:true,json:async()=>ctx.window.snapshot.data})
-const live={...ctx,window:{}}; vm.runInNewContext(fs.readFileSync('frontend/app.js','utf8'),live)
+assert.equal(ids.drop.hidden,false)
+const sample = ctx.window.snapshot.data
+const live=ctx
 ;(async()=>{
-  for(let i=0;i<6;i++) await live.load({name:i+'.eml',size:100})
+  const parse = async name=>ctx.inspectFile(new Blob([fs.readFileSync("samples/"+name)]))
+  await assert.rejects(ctx.inspectFile(new Blob(["not a mail"])),/headers/)
+  await live.load({name:"large.eml",size:5242881})
+  assert.match(ids.status.textContent,/5 MiB/)
+  const parsed=await parse("demo.eml")
+  assert.equal(parsed.score,70)
+  assert.equal(parsed.files[0].sha256,sample.files[0].sha256)
+  if(fs.existsSync("samples/phishing-100.eml")) assert.equal((await parse("phishing-100.eml")).score,100)
+  const file=Object.assign(new Blob([fs.readFileSync("samples/demo.eml")]),{name:"local.eml"})
+  await ids.drop.ondrop({preventDefault(){},dataTransfer:{files:[file]}})
+  assert.equal(ids.status.textContent,"local.eml")
+  for(let i=0;i<6;i++) await live.load(file)
   assert.equal(ids.recent.children.length,5)
   ids.branches.children[2].onclick()
   assert.ok(ids.edges.children[0].textContent.includes('help.example.net'))

@@ -9,11 +9,11 @@ p{max-width:72ch}a{display:inline-block;margin-right:22px}
 <small>01 &nbsp; / &nbsp; BLUE TEAM &nbsp; / &nbsp; EMAIL FORENSICS</small>
 <h1>PhishLens</h1>
 <p>A support ticket appears to come from example.org. Why would a reply go to example.net? I built a local email inspector to make details like this visible before anyone opens a link or attachment.</p>
-<a href="report.html">Explore the sample report →</a><a href="phishlens.mp4" download>Download demo</a>
+<a href="report.html" style="background:#62e6b9;color:#091014;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none">Upload .eml &amp; analyze →</a><a href="phishlens.mp4" download>Download demo</a>
 <video controls muted playsinline poster="preview.png" src="phishlens.mp4" aria-label="Silent walkthrough of a synthetic ticket email"></video>
 <h2>How the ticket scored 70 out of 100</h2>
 <p>The reply domain mismatch added 20 points. The gateway header reported failed SPF and DMARC checks, adding 15 and 25. An HTTP link added 10. The reported DKIM pass stayed visible alongside those findings.</p>
 <h2>What I would check next</h2>
 <p>I would confirm which gateway added the authentication header and whether the support team uses a separate reply domain. The score helps prioritize manual review. It cannot establish intent.</p>
-<p>Python handles MIME parsing and scoring. JavaScript renders the report. This page contains only synthetic data. The local app keeps the last five reports in page memory until cleared or reloaded.</p>
+<p>The browser analyzer uses PostalMime and JavaScript without sending your email to a server. It keeps the last five reports in page memory until cleared or reloaded.</p>
 </html>

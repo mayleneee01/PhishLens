@@ -82,3 +82,7 @@ body *,body.light *{color:#132e32!important;background:white!important;border-co
 pre,code{font-size:9pt}
 #dial{border:2px solid;width:90px;height:90px}
 }
+#drop{width:100%;margin-top:20px;padding:22px;border:2px dashed #389577;line-height:2}
+#drop.over,#drop:hover{border-color:#60e7b9;background:#173c34;color:white}
+#drop.over small,#drop:hover small{color:#cbf8e9}
+@media print{#drop{display:none!important}}

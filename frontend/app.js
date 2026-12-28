@@ -117,9 +117,14 @@ async function load(file) {
   try {
     if(file && (!/\.eml$/i.test(file.name) || !file.size || file.size>5242880))
       throw Error('Choose a non-empty .eml file up to 5 MiB.')
-    const response = file ? await fetch('/analyze',{method:'POST',headers:{'Content-Type':'message/rfc822'},body:file}) : await fetch('/sample')
-    if(!response.ok) throw Error('Unable to read this message. Check the email format.')
-    const result = await response.json()
+    let result
+    if(typeof inspectFile==='function'){
+      result=file ? await inspectFile(file) : window.snapshot.data
+    } else {
+      const response = file ? await fetch('/analyze',{method:'POST',headers:{'Content-Type':'message/rfc822'},body:file}) : await fetch('/sample')
+      if(!response.ok) throw Error('Unable to read this message. Check the email format.')
+      result = await response.json()
+    }
     if(current!==request) return
     const name = file ? file.name : "Sample · demo.eml"
     recent.unshift({name,data:result})
@@ -151,7 +156,21 @@ el('save').onclick=()=>{
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
-if(window.snapshot){
+if(typeof inspectFile==='function'){
+  const drop=el('drop')
+  drop.hidden=false
+  drop.onclick=el('upload').onclick
+  drop.ondragover=e=>{ e.preventDefault(); drop.className='over' }
+  drop.ondragleave=()=>{ drop.className='' }
+  drop.ondrop=e=>{
+    e.preventDefault()
+    drop.className=''
+    const files=e.dataTransfer.files
+    if(files.length===1) return load(files[0])
+    else { ++request; el('report').hidden=true; put('status','Drop one .eml at a time.') }
+  }
+  load()
+} else if(window.snapshot){
   el('actions').hidden=true
   render(window.snapshot.data,window.snapshot.name)
 } else load()

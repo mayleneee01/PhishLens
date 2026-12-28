@@ -1,6 +1,6 @@
 # PhishLens
 
-A local email inspector using Python 3.10+ and browser JavaScript. No installation or API key required. Open demo.html directly for a synthetic report, or run from the repository root to inspect your own messages.
+A local email inspector using Python 3.10+ and browser JavaScript. No installation or API key required. Open demo.html directly for a synthetic report, or select **Open .eml** to analyze a file directly in your browser.
 
 ```sh
 python3 -m backend.server
@@ -11,7 +11,7 @@ Open http://127.0.0.1:8765 and select **Open .eml** (up to 5 MiB). Stop with Ctr
 ## Standalone report and tests
 
 ```sh
-python3 -m backend.report samples/demo.eml > demo.html
+python3 -m backend.report samples/demo.eml > private-report.html
 python3 -m unittest discover -v
 ```
 
@@ -41,7 +41,7 @@ Five recent results stay in page memory. Clear session or reload to discard them
 
 Run `docker compose up --build` on a machine with Docker Compose. Open http://127.0.0.1:8765 and stop with `docker compose down`. Stop an existing Python server first. The container binds internally to all interfaces and Compose publishes on loopback only.
 
-Use only the static docs directory for public hosting. For GitHub Pages select the main branch and /docs. Open [the portfolio page](docs/index.html), [the video](docs/phishlens.mp4) or [the post draft](docs/linkedin.md). Run `python3 -m backend.demo` to reproduce the video findings. Regenerate both HTML samples after UI changes with `python3 -m backend.report samples/demo.eml > demo.html && cp demo.html docs/report.html`.
+Use only the static docs directory for public hosting. For GitHub Pages select the main branch and /docs. Open [the portfolio page](docs/index.html), [the video](docs/phishlens.mp4) or [the post draft](docs/linkedin.md). Run `python3 -m backend.demo` to reproduce the video findings. Regenerate both HTML samples after UI changes with `python3 -m backend.pages`.
 
 ## Investigation workspace · v1.2
 
@@ -54,3 +54,9 @@ Run `node tests/dashboard.cjs` for the simulated dashboard checks. Print / Save 
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Browser analyzer
+
+Open docs/report.html or demo.html directly in a modern browser, or follow the upload link on the portfolio page. Select or drop one .eml file up to 5 MiB. No server or CDN is needed. The static page disables network connections via Content Security Policy. It includes PostalMime 2.7.4 (MIT, license embedded in frontend/postal-mime.js) and uses Web Crypto for decoded attachment digests. Use HTTPS or a secure local context.
+
+The Python service and browser analyzer use separate MIME parsers. Malformed messages, internationalized domains and transfer encodings can yield different results. In particular, verify hashes of unencoded text parts against the original because line endings can vary. The browser limits results to 2,000 URLs. Header results remain unverified. Keep private reports out of docs and Git. Rebuild public files with python3 -m backend.pages using the synthetic fixture only.
