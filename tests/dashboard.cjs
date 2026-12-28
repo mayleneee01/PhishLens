@@ -39,6 +39,36 @@ const live=ctx
   ids.save.onclick()
   assert.ok(anchor.clicked)
   assert.equal(anchor.download,'phishlens-report.json')
+  ids.ioc.onclick()
+  assert.equal(anchor.download,'PhishLens-IOC.txt')
+  ids.upload.onclick()
+  assert.equal(ids.file.clicked,true)
+  const classes=new Set()
+  ctx.document.body={classList:{toggle(name,force=!classes.has(name)){
+    if(force) classes.add(name)
+    else classes.delete(name)
+    return force
+  }}}
+  ids.theme.onclick()
+  assert.ok(classes.has('light'))
+  ids.theme.onclick()
+  assert.ok(!classes.has('light'))
+  const findings=ids.findings.children
+  assert.equal(findings.length,4)
+  findings[1].open=true
+  findings[1].ontoggle()
+  assert.equal(findings[0].open,false)
+  ctx.document.querySelectorAll=selector=>selector.startsWith('#findings')?findings:[]
+  ctx.window.print=()=>{
+    ctx.window.onbeforeprint()
+    assert.ok(findings.every(f=>f.open))
+    ctx.window.onafterprint()
+  }
+  ids.print.onclick()
+  assert.equal(findings[0].open,false)
+  ids.simple.onclick()
+  assert.ok(classes.has('basic'))
+  for(const [,key] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids[key])
   const msg=require('./msg.cjs')()
   const result=await live.inspectFile(msg)
   assert.equal(result.subject,'Ticket')

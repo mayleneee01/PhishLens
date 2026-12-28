@@ -1,13 +1,15 @@
 Week 1 of 12 building cybersecurity projects | PhishLens
 
-A support ticket had a passing DKIM result. Would you reply?
+Where would your reply go?
 
-In my synthetic example, the sender used example.org, but the reply would go to example.net. That could be a legitimate help desk setup. It gave me a concrete question to investigate.
+In this sample ticket, the sender uses example.org. Hit Reply, though, and the message goes to example.net.
 
-I built PhishLens to inspect .eml files locally with Python and JavaScript. The sample scored 70/100. You can trace every point to the reply address, reported SPF and DMARC failures, or an HTTP link.
+That could be a legitimate help desk. It also gives me something specific to verify before sending any information.
 
-The most useful lesson was deciding what the tool can actually prove. Reading an Authentication-Results header is different from verifying who added it. PhishLens shows those claims and leaves the final call to the analyst.
+I built PhishLens to put the email next to the evidence. The animation follows the reply address and shows how four findings add up to 70 out of 100. You can expand each finding to see the source and decide what to check next.
 
-The 24-second walkthrough below uses synthetic data. Which signal would you verify first?
+The demo uses synthetic data. What would you verify first?
 
-#Cybersecurity #BlueTeam #EmailSecurity #Python
+https://github.com/mayleneee01/PhishLens
+
+#BlueTeam #EmailSecurity #Cybersecurity

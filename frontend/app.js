@@ -89,7 +89,7 @@ function investigate(d){
     ['SPF',d.checks.spf,t('Sending server authorization for the envelope domain.','Izin server pengirim untuk domain amplop email.')],
     ['DKIM',d.checks.dkim,t('Reported signature validation for signed content.','Hasil pemeriksaan tanda tangan pada konten yang ditandatangani.')],
     ['DMARC',d.checks.dmarc,t('Alignment of the visible From domain with authenticated SPF or DKIM.','Keselarasan domain From dengan domain SPF atau DKIM yang lolos.')]
-  ]) detail(anatomy,key+' · '+(value||'—'),tip)
+  ]) detail(anatomy,key+' · '+(value||t('Unknown','Tidak diketahui')),tip)
   const content=panel('content','Language cues','Petunjuk bahasa')
   const body=d.preview||''
   const found=[]
@@ -120,8 +120,8 @@ function investigate(d){
     }catch{block(urlinfo,'code',raw)}
   }
   if(!d.urls.length) block(urlinfo,'p',t('No HTTP links.','Tidak ada tautan HTTP.'))
-  put('structure',d.structure?.join('\n')||'—')
-  put('source',d.source||'—')
+  put('structure',d.structure?.join('\n')||'N/A')
+  put('source',d.source||'N/A')
   el('notes').value=d.notes||''
   put('printedNotes',d.notes||'')
   const choices=recent.filter(x=>x.data!==d)
@@ -175,13 +175,18 @@ function evidence(data) {
   const list=el('findings')
   list.replaceChildren()
   for(const f of data.findings) {
-    const entry=block(list,'section','')
+    const entry=block(list,'details','')
+    entry.open=f===data.findings[0]
     const rule=explanations.find(([rx])=>rx.test(f.reason))
     const title=indo&&rule?rule[2]+(f.reason.includes('reported')?' · '+f.reason.split(' ')[0]:''):f.reason
-    block(entry,'b','+'+f.points+'  ·  '+title)
-    const bar=block(entry,'meter','')
-    bar.max=30
-    bar.value=f.points
+    const heading=block(entry,'summary','')
+    block(heading,'b','+'+f.points)
+    block(heading,'span',title)
+    entry.ontoggle=()=>{
+      if(entry.open && !printState && !window.matchMedia?.('print').matches){
+        for(const item of list.children) if(item!==entry) item.open=false
+      }
+    }
     if(!basic) block(entry,'small',f.severity+' severity  /  Confidence: '+f.confidence)
     block(entry,'code',f.evidence)
     block(entry,'p',rule?t(rule[3],rule[4]):f.recommendation)
@@ -229,7 +234,7 @@ function render(data, name) {
   report = data
   const score = data.score
   const band = score >= 60 ? 2 : score >= 25 ? 1 : 0
-  el('report').style.setProperty('--tone', ['#55e2b1','#ffbf63','#ff826f'][band])
+  el('report').style.setProperty('--tone', ['var(--green)','var(--warning)','var(--warning)'][band])
   el('report').style.setProperty('--arc', score + '%')
   put('status', name)
   put('score',score)
@@ -237,6 +242,7 @@ function render(data, name) {
   put('subject',data.subject || '(No subject)')
   put('sender',t('From · ','Dari · ') + (data.from.join(', ') || t('Unknown','Tidak diketahui')))
   put('reply','Reply-To · ' + (data.reply_to.join(', ') || t('Not specified','Tidak dicantumkan')))
+  el('reply').className=data.findings.some(f=>f.reason.startsWith('Replies go'))?'mismatch':''
   rows('checks', Object.entries(data.checks).map(([k,v])=>[k.toUpperCase(),v.toUpperCase(),v]))
   rows('route',data.hops.map((h,i)=>[h,'#'+(i+1)]))
   evidence(data)
@@ -363,12 +369,22 @@ el('file').onchange=e=>{
   e.target.value=''
 }
 el('demo').onclick=()=>{++batchId;put('batch','');load()}
-window.onbeforeprint=()=>{if(report) headers()}
+let printState
+window.onbeforeprint=()=>{
+  if(!report || printState) return
+  headers()
+  printState=Array.from(document.querySelectorAll('#findings details,#anatomy details,#urlinfo details'),node=>[node,node.open])
+  for(const [node] of printState) node.open=true
+}
 el('print').onclick=()=>{
   headers()
   window.print()
 }
-window.onafterprint=()=>{if(report) headers(el('filter').value)}
+window.onafterprint=()=>{
+  for(const [node,open] of printState||[]) node.open=open
+  printState=null
+  if(report) headers(el('filter').value)
+}
 el('save').onclick=()=>{
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))

@@ -1,19 +1,44 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhishLens · Email triage case study</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishLens · Where does your reply go?</title>
 <style>
-body{margin:6vw auto;width:min(90%,960px);font:18px/1.6 system-ui;color:#bfd0d6;background:#091014}
-h1,h2{line-height:1.1;letter-spacing:-.04em;color:white}h1{font-size:clamp(42px,8vw,88px);margin:20px 0}
-small,a{color:#62e6b9}video{width:100%;border:1px solid #294049;border-radius:18px;margin:30px 0}
-p{max-width:72ch}a{display:inline-block;margin-right:22px}
+*{box-sizing:border-box}
+body{margin:auto;width:min(92%,1160px);font:18px/1.55 Lato,system-ui,sans-serif;background:#081b1b;color:#faf6e9}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0}
+header strong{font-size:26px}
+a{color:#74efbc;text-underline-offset:5px}
+a:hover{color:white}
+:focus-visible{outline:3px solid #ffac7c;outline-offset:5px}
+.open{background:#74efbc;color:#062626;padding:12px 20px;font-weight:700;border-radius:5px;text-decoration:none}
+.open:hover{background:white;color:#062626}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#081b1b}
+section{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;padding:44px 0;border-top:1px solid #40615c}
+h1{font-size:clamp(34px,4vw,56px);line-height:1.06;letter-spacing:-.035em;margin:0}
+p,footer{color:#bfd5cf}
+dl{background:#f3f1e8;color:#122923;padding:25px 30px;margin:0;align-self:start}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #adc0b7}
+dd{font-weight:bold;margin:0;color:#913109}
+dl div:last-child{font-weight:800;border:0}
+footer{border-top:1px solid #40615c}
+@media(max-width:750px){section{grid-template-columns:auto;gap:12px}body{font-size:16px}header strong{font-size:21px}.open{padding:10px 12px}}
 </style>
-<small>01 &nbsp; / &nbsp; BLUE TEAM &nbsp; / &nbsp; EMAIL FORENSICS</small>
-<h1>PhishLens</h1>
-<p>A support ticket appears to come from example.org. Why would a reply go to example.net? I built a local email inspector to make details like this visible before anyone opens a link or attachment.</p>
-<a href="report.html" style="background:#62e6b9;color:#091014;padding:12px 20px;border-radius:8px;font-weight:bold;text-decoration:none">Analyze .eml or .msg →</a><a href="phishlens.mp4" download>Download demo</a>
-<video controls muted playsinline poster="preview.png" src="phishlens.mp4" aria-label="Silent walkthrough of a synthetic ticket email"></video>
-<h2>How the ticket scored 70 out of 100</h2>
-<p>The reply domain mismatch added 20 points. The gateway header reported failed SPF and DMARC checks, adding 15 and 25. An HTTP link added 10. The reported DKIM pass stayed visible alongside those findings.</p>
-<h2>What I would check next</h2>
-<p>I would confirm which gateway added the authentication header and whether the support team uses a separate reply domain. The score helps prioritize manual review. It cannot establish intent.</p>
-<p>Choose Simple for guided review or Analyst for source, structure and URL inspection. Drop up to five messages to compare results. The browser analyzer uses PostalMime and JavaScript without sending your email to a server. It keeps the last five reports in page memory until cleared or reloaded.</p>
+<header><strong>PhishLens</strong><a class="open" href="report.html">Analyze .eml or .msg</a></header>
+<main>
+<video controls playsinline width="1536" height="864" preload="none" poster="preview.png" src="phishlens.mp4" aria-label="Animated investigation of a simulated support ticket with English captions"></video>
+<section>
+<div><h1>One ticket, two domains</h1>
+<p>The sender uses example.org. Your reply would go to example.net. A support team might use an outside provider, so I’d confirm the address through a channel I already trust.</p>
+<p>PhishLens reads the authentication results in the email. A reviewer still needs to check who added them.</p>
+<a href="report.html#risk">Inspect the four findings</a></div>
+<dl>
+<div><dt>Different reply domain</dt><dd>+20</dd></div>
+<div><dt>Reported SPF failure</dt><dd>+15</dd></div>
+<div><dt>Reported DMARC failure</dt><dd>+25</dd></div>
+<div><dt>Unencrypted HTTP link</dt><dd>+10</dd></div>
+<div><dt>Sample risk score</dt><dd>70 / 100</dd></div>
+</dl>
+</section></main>
+<footer>PhishLens by Maylene<a href="phishlens.mp4" download>Download the 32-second video</a><a href="https://github.com/mayleneee01/PhishLens">View source on GitHub</a></footer>
 </html>

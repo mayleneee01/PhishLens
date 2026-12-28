@@ -13,11 +13,19 @@
 <p id="status" role="status">Loading PhishLens… If this persists, enable JavaScript and reload.</p>
 <div id="history" hidden><select id="recent" aria-label="Recent reports"></select> <button id="clear">Clear session</button></div>
 <section id="report" hidden><div class="paper">PHISHLENS / EMAIL INVESTIGATION REPORT</div>
-<div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div class="message"><label id="level"></label><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div></div><div id="checks"></div></div>
-<article id="advice"></article>
+<div class="desk">
+<div class="letter">
+<article id="body"><h2 id="subject"></h2><div id="sender"></div><div id="reply"></div>
+<h3>Message preview</h3><p>Text only · No remote content loaded</p><pre id="preview"></pre></article>
+<div id="checks"></div>
 <article id="anatomy"></article>
-<div class="grid"><article id="risk"><h3>Risk factors</h3><div id="findings"></div></article><article id="journey"><h3>Message route</h3><div id="route"></div></article></div>
-<article id="body"><h3>Message preview</h3><p>Text only · No remote content loaded</p><pre id="preview"></pre></article>
+</div>
+<article id="risk">
+<div class="summary"><div id="dial"><b id="score"></b><small>/ 100</small></div><div><label id="level"></label><h3>Risk factors</h3></div></div>
+<div id="findings"></div></article>
+</div>
+<article id="advice"></article>
+<article id="journey"><h3>Message route</h3><div id="route"></div></article>
 <article id="content"></article>
 <article id="network"><h3>IOC relationship graph</h3>
 <p>Select a branch to inspect its connections.</p>

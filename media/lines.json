@@ -1,0 +1,37 @@
+[
+  {
+    "start": 0.3,
+    "end": 3.5,
+    "text": "Before you hit reply, where will your message actually go?"
+  },
+  {
+    "start": 4,
+    "end": 7.9,
+    "text": "Let's open this sample support ticket in PhishLens."
+  },
+  {
+    "start": 8.2,
+    "end": 11.4,
+    "text": "The sender is at example dot org."
+  },
+  {
+    "start": 11.9,
+    "end": 15.6,
+    "text": "But your reply goes to example dot net."
+  },
+  {
+    "start": 16,
+    "end": 19.6,
+    "text": "That difference adds twenty points to the risk score."
+  },
+  {
+    "start": 20,
+    "end": 25.6,
+    "text": "Two reported authentication failures and an unencrypted link bring the total to seventy."
+  },
+  {
+    "start": 26,
+    "end": 31.5,
+    "text": "I'd check with support through a trusted channel before replying."
+  }
+]
