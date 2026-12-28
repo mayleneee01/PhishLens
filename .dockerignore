@@ -9,3 +9,4 @@
 !samples/
 !samples/demo.eml
 **/__pycache__
+!LICENSE

@@ -1,5 +1,6 @@
 FROM python:3.13-slim
 WORKDIR /app
+COPY LICENSE ./
 ENV PHISHLENS_BIND=0.0.0.0 PYTHONDONTWRITEBYTECODE=1
 COPY backend/ backend/
 COPY frontend/ frontend/

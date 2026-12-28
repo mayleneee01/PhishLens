@@ -50,3 +50,7 @@ Choose a graph branch to inspect sender addresses, reply addresses, destinations
 The score adds 25 points once for differing HTTP(S) link and visible domain names, and 20 once for selected Cyrillic or Greek lookalikes mixed with Latin letters. This heuristic has limited script coverage. Redirects and multilingual domains can be legitimate. Confidence describes the observation. Authentication values marked Reported are unverified. Digests cover decoded leaf attachment bytes. Nested message containers may have no digest.
 
 Run `node tests/dashboard.cjs` for the simulated dashboard checks. Print / Save PDF uses the browser print dialog. Choose Save as PDF there.
+
+## License
+
+Copyright (c) 2026 Maylene. Released under the [MIT License](LICENSE).
